@@ -70,8 +70,8 @@ cannot be cached separately from the CSS, and block first paint.
 - Two of the three hero promise sets are duplicates of each other (`.badges`
   for desktop, `.badgestrip` for mobile, both always in the DOM), so the three
   claims are announced twice.
-- `--paper-3` is `rgba(36,26,61,.56)`, which is 3.74:1 against the page. It is
-  used for 9.5px–12px text. The accent `#b8701c` is 3.49:1 and used at 10px.
+- `--paper-3` is `rgba(36,26,61,.56)`, which is 3.73:1 against the page. It is
+  used for 9.5px–12px text. The accent `#b8701c` is 3.48:1 and used at 10px.
 - Add-to-cart buttons are `<button>` elements outside any form. The newsletter
   form is `onsubmit="return false"`.
 
@@ -161,8 +161,10 @@ image instead of being measured and typed in per product.
 - Heading levels run h1 → h2 → h3 with no skips. Every section has an accessible
   name, usually via `aria-labelledby` pointing at its own heading.
 - `--pl-ink-3` went from 56% to 66% opacity and small accent text uses `#9a5c14`
-  instead of `#b8701c`. Same hues, both now over 4.5:1. Visually a shade darker
-  on captions; I would rather ship that than 3.5:1 at 10px.
+  instead of `#b8701c`. Measured 3.73 → 5.06 and 3.48 → 4.78 against the page
+  ground, better again on the lighter glass panels. Visually a shade darker
+  on captions; I would rather ship that than 3.5:1 at 10px. `--pl-leaf` (4.38:1) is only
+  used for icons, decorative stars and the focus ring, all of which need 3:1.
 - Add to cart is a real form. It uses Dawn's `<product-form>` element, so it
   gets the AJAX post, the cart drawer refresh and the error handling without a
   line of bespoke cart JS. Multi-variant products link to the product page
