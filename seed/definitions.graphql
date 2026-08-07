@@ -1,0 +1,244 @@
+# Metafield and metaobject definitions the Purelane sections read.
+#
+# Paste each mutation into the Shopify GraphiQL app (Apps → Shopify GraphiQL
+# App → Admin API) and run it. Admin API 2025-07 or later.
+#
+# Nothing here is decorative: every one exists because the design needs a piece
+# of data Shopify has no native field for. The reasoning is in NOTES.md.
+
+# ---------------------------------------------------------------------------
+# 1. custom.badge — the corner pill on a product card ("Best seller", "New").
+#    Shopify's own badges only cover sale and sold out, and this is
+#    merchandising copy that should follow the product everywhere it appears.
+# ---------------------------------------------------------------------------
+mutation CreateBadge {
+  metafieldDefinitionCreate(
+    definition: {
+      name: "Card badge"
+      namespace: "custom"
+      key: "badge"
+      description: "Short pill shown on the product card, e.g. Best seller."
+      type: "single_line_text_field"
+      ownerType: PRODUCT
+      pin: true
+      validations: [{ name: "max", value: "18" }]
+    }
+  ) {
+    createdDefinition { id name }
+    userErrors { field message code }
+  }
+}
+
+# ---------------------------------------------------------------------------
+# 2. custom.benefit — one-line reason to buy, shown under each component in a
+#    combo tray. Lives on the product so every bundle that includes it gets
+#    the same line without anyone retyping it.
+# ---------------------------------------------------------------------------
+mutation CreateBenefit {
+  metafieldDefinitionCreate(
+    definition: {
+      name: "Benefit line"
+      namespace: "custom"
+      key: "benefit"
+      description: "One short benefit, e.g. Cuts grease instantly. Used in bundle trays."
+      type: "single_line_text_field"
+      ownerType: PRODUCT
+      pin: true
+      validations: [{ name: "max", value: "40" }]
+    }
+  ) {
+    createdDefinition { id name }
+    userErrors { field message code }
+  }
+}
+
+# ---------------------------------------------------------------------------
+# 3. custom.hero_image — a taller, tighter render of the product for the hero
+#    stage. The catalogue shot is framed for a square grid tile and looks
+#    stunted at hero scale. Falls back to the featured image when unset.
+# ---------------------------------------------------------------------------
+mutation CreateHeroImage {
+  metafieldDefinitionCreate(
+    definition: {
+      name: "Hero render"
+      namespace: "custom"
+      key: "hero_image"
+      description: "Tall cut-out used on the homepage hero. Optional."
+      type: "file_reference"
+      ownerType: PRODUCT
+      pin: true
+      validations: [{ name: "file_type_options", value: "[\"Image\"]" }]
+    }
+  ) {
+    createdDefinition { id name }
+    userErrors { field message code }
+  }
+}
+
+# ---------------------------------------------------------------------------
+# 4. custom.bundle_items — what is actually in a bundle. Drives the component
+#    images, the "3 products" count and the "Includes: …" list, so those three
+#    can never disagree with each other.
+# ---------------------------------------------------------------------------
+mutation CreateBundleItems {
+  metafieldDefinitionCreate(
+    definition: {
+      name: "Bundle contents"
+      namespace: "custom"
+      key: "bundle_items"
+      description: "Products inside this bundle, in the order they should be shown."
+      type: "list.product_reference"
+      ownerType: PRODUCT
+      pin: true
+    }
+  ) {
+    createdDefinition { id name }
+    userErrors { field message code }
+  }
+}
+
+# ---------------------------------------------------------------------------
+# 5. custom.blurb — the closing sentence under the "Includes: …" list. The list
+#    itself is generated, so this is the only hand-written part.
+# ---------------------------------------------------------------------------
+mutation CreateBlurb {
+  metafieldDefinitionCreate(
+    definition: {
+      name: "Bundle blurb"
+      namespace: "custom"
+      key: "blurb"
+      description: "One sentence after the contents list on a bundle card."
+      type: "multi_line_text_field"
+      ownerType: PRODUCT
+      pin: true
+    }
+  ) {
+    createdDefinition { id name }
+    userErrors { field message code }
+  }
+}
+
+# ---------------------------------------------------------------------------
+# 6. custom.item_count — how many products a build-your-own box holds. For
+#    those, bundle_items is only an illustration, so the count is its own fact.
+#    Optional: bundles that list all their contents fall back to counting them.
+# ---------------------------------------------------------------------------
+mutation CreateItemCount {
+  metafieldDefinitionCreate(
+    definition: {
+      name: "Products in box"
+      namespace: "custom"
+      key: "item_count"
+      description: "For build-your-own boxes, how many products the shopper picks."
+      type: "number_integer"
+      ownerType: PRODUCT
+      pin: true
+      validations: [{ name: "min", value: "1" }, { name: "max", value: "20" }]
+    }
+  ) {
+    createdDefinition { id name }
+    userErrors { field message code }
+  }
+}
+
+# ---------------------------------------------------------------------------
+# 7. Standard review metafields. Enable these rather than inventing our own:
+#    Shopify's own review app and every major third party (Judge.me, Okendo,
+#    Loox) read and write reviews.rating and reviews.rating_count, so the star
+#    ratings stay live the day a review app is installed.
+#
+#    If the store already has a review app installed these will already exist
+#    and the mutation will return a TAKEN error, which is fine.
+# ---------------------------------------------------------------------------
+mutation CreateRating {
+  metafieldDefinitionCreate(
+    definition: {
+      name: "Product rating"
+      namespace: "reviews"
+      key: "rating"
+      type: "rating"
+      ownerType: PRODUCT
+      pin: true
+      validations: [
+        { name: "scale_min", value: "1.0" }
+        { name: "scale_max", value: "5.0" }
+      ]
+    }
+  ) {
+    createdDefinition { id name }
+    userErrors { field message code }
+  }
+}
+
+mutation CreateRatingCount {
+  metafieldDefinitionCreate(
+    definition: {
+      name: "Product rating count"
+      namespace: "reviews"
+      key: "rating_count"
+      type: "number_integer"
+      ownerType: PRODUCT
+      pin: true
+    }
+  ) {
+    createdDefinition { id name }
+    userErrors { field message code }
+  }
+}
+
+# ---------------------------------------------------------------------------
+# 8. purelane_review metaobject — the reviews rail.
+#
+#    Reviews are content, not section settings: the marketing team should be
+#    able to add one once and use it in more than one place, and it should
+#    survive someone deleting the section. A metaobject gives them a Content
+#    entry with real fields instead of five text boxes per card inside a
+#    section block.
+#
+#    The section's "Reviews" setting is a metaobject_list, so they pick and
+#    order which entries appear. Leave it empty and every entry shows.
+# ---------------------------------------------------------------------------
+mutation CreateReviewMetaobject {
+  metaobjectDefinitionCreate(
+    definition: {
+      name: "Purelane review"
+      type: "purelane_review"
+      description: "A customer quote for the homepage reviews rail."
+      displayNameKey: "heading"
+      access: { storefront: PUBLIC_READ }
+      capabilities: { publishable: { enabled: true } }
+      fieldDefinitions: [
+        {
+          name: "Heading"
+          key: "heading"
+          type: "single_line_text_field"
+          required: true
+          validations: [{ name: "max", value: "60" }]
+        }
+        {
+          name: "Review"
+          key: "body"
+          type: "multi_line_text_field"
+          required: true
+          validations: [{ name: "max", value: "220" }]
+        }
+        {
+          name: "Rating"
+          key: "rating"
+          type: "rating"
+          required: true
+          validations: [
+            { name: "scale_min", value: "1.0" }
+            { name: "scale_max", value: "5.0" }
+          ]
+        }
+        { name: "Author", key: "author", type: "single_line_text_field" }
+        { name: "Product", key: "product", type: "product_reference" }
+        { name: "Verified buyer", key: "verified", type: "boolean" }
+      ]
+    }
+  ) {
+    metaobjectDefinition { id type }
+    userErrors { field message code }
+  }
+}
