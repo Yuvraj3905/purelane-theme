@@ -1,0 +1,225 @@
+{{ 'component-purelane-card.css' | asset_url | stylesheet_tag }}
+{{ 'section-purelane-product-grid.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign heading_id = 'purelane-grid-heading-' | append: section.id
+  assign products = section.settings.collection.products
+  assign limit = section.settings.products_to_show
+
+  assign cols = section.settings.columns_desktop
+  assign col_width = 1180 | divided_by: cols
+  assign sizes = '(min-width: 990px) ' | append: col_width | append: 'px, (min-width: 760px) 25vw, 45vw'
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    --pl-pt: {{ section.settings.padding_top }}px;
+    --pl-pb: {{ section.settings.padding_bottom }}px;
+    --pl-grid-cols-mobile: {{ section.settings.columns_mobile }};
+    --pl-grid-cols: {{ cols }};
+  }
+{%- endstyle -%}
+
+<section
+  id="{{ section.settings.anchor | handleize | default: section.id }}"
+  class="pl-section pl-grid-section"
+  data-pl-scene="{{ section.settings.backdrop_depth }}"
+  {% if section.settings.heading != blank %}
+    aria-labelledby="{{ heading_id }}"
+  {% else %}
+    aria-label="{{ section.settings.collection.title | default: shop.name | escape }}"
+  {% endif %}
+>
+  <div class="pl-wrap">
+    {%- render 'purelane-section-head',
+      kicker: section.settings.kicker,
+      heading: section.settings.heading,
+      lede: section.settings.lede,
+      id: heading_id
+    -%}
+
+    {%- if products.size > 0 -%}
+      <ul class="pl-grid" role="list">
+        {%- for product in products limit: limit -%}
+          <li>
+            {%- render 'purelane-product-card',
+              product: product,
+              section_id: section.id,
+              order: forloop.index0,
+              image_sizes: sizes,
+              image_loading: 'lazy',
+              show_rating: section.settings.show_rating,
+              show_badge: section.settings.show_badge
+            -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+
+      {%- if section.settings.show_view_all and section.settings.collection != blank -%}
+        <div class="pl-grid__footer">
+          <a href="{{ section.settings.collection.url }}" class="pl-btn pl-btn--ghost">
+            {{ section.settings.view_all_label | default: 'View all' }}
+            {% render 'purelane-icon', icon: 'arrow' %}
+          </a>
+        </div>
+      {%- endif -%}
+    {%- elsif request.design_mode -%}
+      <p class="pl-lede pl-grid__empty">
+        Pick a collection in this section's settings to show products here.
+      </p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane product grid",
+  "tag": "section",
+  "class": "purelane-section",
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 2,
+      "max": 24,
+      "step": 1,
+      "default": 8,
+      "label": "Products to show"
+    },
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "kicker",
+      "default": "Bestsellers",
+      "label": "Kicker",
+      "info": "Small line above the heading."
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "default": "Loved by 30,000 homes",
+      "label": "Heading"
+    },
+    {
+      "type": "textarea",
+      "id": "lede",
+      "label": "Intro text"
+    },
+    {
+      "type": "header",
+      "content": "Cards"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "default": true,
+      "label": "Show star rating",
+      "info": "Uses the product's reviews.rating metafield. Hidden automatically on products with no reviews yet."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_badge",
+      "default": true,
+      "label": "Show badge",
+      "info": "Reads the product's custom.badge metafield, for example \"Best seller\". Sold-out products always show a sold-out badge instead."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4,
+      "label": "Columns on desktop"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "2", "label": "2" }
+      ],
+      "default": "2",
+      "label": "Columns on mobile"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "default": false,
+      "label": "Show \"view all\" button"
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "default": "View all",
+      "label": "\"View all\" label"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "text",
+      "id": "anchor",
+      "default": "shop",
+      "label": "Anchor ID",
+      "info": "Lets menu links point at this section, e.g. /#shop."
+    },
+    {
+      "type": "select",
+      "id": "backdrop_depth",
+      "options": [
+        { "value": "1", "label": "1 — surface" },
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4 — deep" }
+      ],
+      "default": "3",
+      "label": "Backdrop depth",
+      "info": "How dark the animated water backdrop goes behind this section."
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 34,
+      "label": "Top padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 34,
+      "label": "Bottom padding"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane product grid",
+      "settings": {
+        "kicker": "Bestsellers",
+        "heading": "Loved by 30,000 homes"
+      }
+    }
+  ]
+}
+{% endschema %}

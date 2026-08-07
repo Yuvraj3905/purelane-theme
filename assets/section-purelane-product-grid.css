@@ -1,0 +1,36 @@
+/* Shop / product grid */
+
+.pl-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(var(--pl-grid-cols-mobile, 2), minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pl-grid > li {
+  display: flex;
+}
+
+.pl-grid > li > * {
+  flex: 1;
+}
+
+/* 860px is the design's own breakpoint for the four-up shelf. */
+@media screen and (min-width: 860px) {
+  .pl-grid {
+    grid-template-columns: repeat(var(--pl-grid-cols, 4), minmax(0, 1fr));
+  }
+}
+
+.pl-grid__footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 22px;
+}
+
+.pl-grid__empty {
+  text-align: center;
+  margin: 0 auto;
+}
