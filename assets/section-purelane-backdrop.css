@@ -1,0 +1,250 @@
+/* Fixed water backdrop */
+
+.pl-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--pl-ground);
+}
+
+.pl-scene {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.5s ease;
+}
+
+.pl-scene.is-on {
+  opacity: 1;
+}
+
+.pl-scene--1 {
+  background: var(--pl-scene-1);
+}
+
+.pl-scene--2 {
+  background: var(--pl-scene-2);
+}
+
+.pl-scene--3 {
+  background: var(--pl-scene-3);
+}
+
+.pl-scene--4 {
+  background: var(--pl-scene-4);
+}
+
+/* ---------- water ---------- */
+.pl-water {
+  position: absolute;
+  inset: -14% -10%;
+  pointer-events: none;
+  transition: opacity 1.2s ease;
+}
+
+.pl-water__defs {
+  position: absolute;
+}
+
+.pl-water__layer {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  translate: var(--pl-px, 0) var(--pl-py, 0);
+}
+
+.pl-water__layer svg {
+  width: 100%;
+  height: 100%;
+}
+
+.pl-water__layer--a {
+  mix-blend-mode: soft-light;
+  opacity: 1;
+}
+
+.pl-water__layer--a svg {
+  filter: contrast(1.25);
+}
+
+.pl-water__layer--b {
+  mix-blend-mode: overlay;
+  opacity: 0.66;
+}
+
+.pl-water__layer--c {
+  mix-blend-mode: overlay;
+  opacity: 0.6;
+}
+
+.pl-water__layer--s {
+  mix-blend-mode: overlay;
+  opacity: 0.72;
+  transform-origin: 50% 0;
+}
+
+/* Depth response: the deeper the section, the less surface light. */
+.pl-backdrop[data-depth='2'] .pl-water {
+  opacity: 0.9;
+}
+
+.pl-backdrop[data-depth='3'] .pl-water {
+  opacity: 0.76;
+}
+
+.pl-backdrop[data-depth='4'] .pl-water {
+  opacity: 0.58;
+}
+
+.pl-backdrop[data-depth='2'] .pl-water__layer--s,
+.pl-backdrop[data-depth='3'] .pl-water__layer--s,
+.pl-backdrop[data-depth='4'] .pl-water__layer--s {
+  opacity: 0;
+}
+
+/* ---------- bubbles ---------- */
+.pl-water__bubbles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.pl-water__bubbles span {
+  position: absolute;
+  bottom: -6%;
+  left: var(--pl-x);
+  width: var(--pl-size);
+  height: var(--pl-size);
+  border-radius: 50%;
+  border: 1px solid rgba(75, 58, 143, 0.26);
+  background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 64%);
+  opacity: 0;
+}
+
+/* ---------- vignette ---------- */
+.pl-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(126% 88% at 50% 26%, transparent 42%, rgba(75, 58, 143, 0.07) 80%, rgba(0, 80, 74, 0.16) 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, transparent 20%, transparent 70%, rgba(0, 84, 78, 0.1) 100%);
+}
+
+/* ---------- the phone budget ---------- */
+/* Layer B and the bubbles cost the most and read the least on a small screen,
+   so they are off. The prototype did the same. */
+@media screen and (max-width: 759px) {
+  .pl-water__layer--b,
+  .pl-water__bubbles {
+    display: none;
+  }
+}
+
+/* ---------- motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .pl-water__layer--a {
+    animation: pl-drift-a 34s linear infinite;
+  }
+
+  .pl-water__layer--b {
+    animation: pl-drift-b 23s linear infinite;
+  }
+
+  .pl-water__layer--c {
+    animation: pl-shaft-sway 19s ease-in-out infinite;
+  }
+
+  .pl-water__layer--s {
+    animation: pl-surface 11s ease-in-out infinite;
+  }
+
+  .pl-water__bubbles span {
+    animation: pl-rise-bubble var(--pl-dur) linear infinite;
+    animation-delay: var(--pl-delay);
+  }
+
+  @keyframes pl-drift-a {
+    0% {
+      transform: translate3d(-3%, 0, 0) scale(1.06);
+    }
+
+    50% {
+      transform: translate3d(3%, -1.6%, 0) scale(1.13);
+    }
+
+    100% {
+      transform: translate3d(-3%, 0, 0) scale(1.06);
+    }
+  }
+
+  @keyframes pl-drift-b {
+    0% {
+      transform: translate3d(4%, 1%, 0) scale(1.1);
+    }
+
+    50% {
+      transform: translate3d(-4%, -1%, 0) scale(1.04);
+    }
+
+    100% {
+      transform: translate3d(4%, 1%, 0) scale(1.1);
+    }
+  }
+
+  @keyframes pl-shaft-sway {
+    0% {
+      transform: translate3d(-2%, 0, 0) skewX(0deg);
+      opacity: 0.34;
+    }
+
+    50% {
+      transform: translate3d(2%, 0, 0) skewX(2.4deg);
+      opacity: 0.6;
+    }
+
+    100% {
+      transform: translate3d(-2%, 0, 0) skewX(0deg);
+      opacity: 0.34;
+    }
+  }
+
+  @keyframes pl-surface {
+    0% {
+      transform: translateY(0) scaleY(1);
+      opacity: 0.55;
+    }
+
+    50% {
+      transform: translateY(-1.4%) scaleY(1.14);
+      opacity: 0.82;
+    }
+
+    100% {
+      transform: translateY(0) scaleY(1);
+      opacity: 0.55;
+    }
+  }
+
+  @keyframes pl-rise-bubble {
+    0% {
+      transform: translate3d(0, 0, 0);
+      opacity: 0;
+    }
+
+    12% {
+      opacity: 0.7;
+    }
+
+    88% {
+      opacity: 0.5;
+    }
+
+    100% {
+      transform: translate3d(var(--pl-drift), -116vh, 0);
+      opacity: 0;
+    }
+  }
+}

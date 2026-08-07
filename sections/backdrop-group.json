@@ -1,0 +1,14 @@
+{
+  "name": "Backdrop",
+  "type": "backdrop",
+  "sections": {
+    "purelane_backdrop": {
+      "type": "purelane-backdrop",
+      "settings": {
+        "show_water": true,
+        "bubbles": 18
+      }
+    }
+  },
+  "order": ["purelane_backdrop"]
+}

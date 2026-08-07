@@ -1,0 +1,94 @@
+{{ 'section-purelane-backdrop.css' | asset_url | stylesheet_tag: preload: true }}
+<script src="{{ 'purelane.js' | asset_url }}" defer="defer"></script>
+
+{%- comment -%}
+  The fixed water scene the whole homepage sits on.
+
+  It lives in its own section group rather than in the page's section list, so
+  it cannot be dragged between content sections and its stacking never depends
+  on where the merchant dropped it. Sections declare how deep the water goes
+  behind them with their own "Backdrop depth" setting; this element watches the
+  middle of the viewport and crossfades between the four scenes.
+
+  Remove the section and every other section still renders — they simply sit on
+  the theme's background colour.
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    --pl-scene-1: {{ section.settings.scene_1 }};
+    --pl-scene-2: {{ section.settings.scene_2 }};
+    --pl-scene-3: {{ section.settings.scene_3 }};
+    --pl-scene-4: {{ section.settings.scene_4 }};
+  }
+{%- endstyle -%}
+
+<purelane-backdrop class="pl-backdrop" data-depth="1" aria-hidden="true">
+  <div class="pl-scene pl-scene--1 is-on"></div>
+  <div class="pl-scene pl-scene--2"></div>
+  <div class="pl-scene pl-scene--3"></div>
+  <div class="pl-scene pl-scene--4"></div>
+
+  {%- if section.settings.show_water -%}
+    {% render 'purelane-water', bubbles: section.settings.bubbles %}
+  {%- endif -%}
+
+  <div class="pl-vignette"></div>
+</purelane-backdrop>
+
+{% schema %}
+{
+  "name": "Purelane backdrop",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "The animated water behind the homepage. Each section decides how deep the water goes behind it with its own \"Backdrop depth\" setting."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_water",
+      "default": true,
+      "label": "Show water and light",
+      "info": "Turn off for a plain gradient. The light layers use SVG noise filters, which are the most expensive thing on the page to paint."
+    },
+    {
+      "type": "range",
+      "id": "bubbles",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "default": 18,
+      "label": "Bubbles",
+      "info": "Hidden below 760px regardless."
+    },
+    {
+      "type": "header",
+      "content": "Scene gradients"
+    },
+    {
+      "type": "color_background",
+      "id": "scene_1",
+      "default": "linear-gradient(178deg, #fbfffb 0%, #eafaec 24%, #d6f1dc 54%, #bfe8ca 100%)",
+      "label": "Depth 1 — surface"
+    },
+    {
+      "type": "color_background",
+      "id": "scene_2",
+      "default": "linear-gradient(178deg, #f6fdf7 0%, #e3f7e7 26%, #cbedd4 58%, #b2e2c2 100%)",
+      "label": "Depth 2"
+    },
+    {
+      "type": "color_background",
+      "id": "scene_3",
+      "default": "linear-gradient(178deg, #f0fbf2 0%, #d9f2df 28%, #bde6c8 60%, #a2d9b6 100%)",
+      "label": "Depth 3"
+    },
+    {
+      "type": "color_background",
+      "id": "scene_4",
+      "default": "linear-gradient(178deg, #e9f8ec 0%, #cdedd6 30%, #addcbe 62%, #8ecdaa 100%)",
+      "label": "Depth 4 — deep"
+    }
+  ]
+}
+{% endschema %}
