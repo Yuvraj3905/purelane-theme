@@ -274,7 +274,6 @@
       "announcement": "Announcement",
       "announcement_bar": "Announcement bar"
     },
-
     "header": {
       "announcement": "Announcement",
       "menu": "Menu",
@@ -528,6 +527,53 @@
       "max_characters": "{{ max_chars }} characters max",
       "send_on": "YYYY-MM-DD",
       "send_on_label": "Send on (optional)"
+    }
+  },
+  "purelane": {
+    "price": {
+      "save": "Save {{ amount }}",
+      "percent_off": "{{ percent }}% off"
+    },
+    "rating": {
+      "aria": "Rated {{ rating }} out of {{ max }}",
+      "count": {
+        "one": "{{ count }} review",
+        "other": "{{ count }} reviews"
+      }
+    },
+    "hero": {
+      "tablist": "Choose a bundle size"
+    },
+    "combos": {
+      "rail": "Best selling combos",
+      "you_save": "You save {{ amount }}",
+      "includes_html": "Includes: {{ list }}.",
+      "product_count": {
+        "one": "{{ count }} product",
+        "other": "{{ count }} products"
+      }
+    },
+    "bundles": {
+      "products": {
+        "one": "Product",
+        "other": "Products"
+      },
+      "per_product": "Flat {{ amount }} per product"
+    },
+    "reviews": {
+      "list": "Customer reviews",
+      "pause": "Pause the reviews",
+      "play": "Play the reviews",
+      "verified": "Verified buyer",
+      "anonymous": "Verified buyer",
+      "from_count": {
+        "one": "from {{ count }} review",
+        "other": "from {{ count }} reviews"
+      }
+    },
+    "marquee": {
+      "pause": "Pause",
+      "play": "Play"
     }
   }
 }
