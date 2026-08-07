@@ -2,54 +2,43 @@
   "name": "t:sections.header.name",
   "type": "header",
   "sections": {
-    "announcement-bar": {
-      "type": "announcement-bar",
-      "settings": {
-        "color_scheme": "scheme-1",
-        "show_line_separator": true,
-        "show_social": false,
-        "auto_rotate": false,
-        "change_slides_speed": 5,
-        "enable_country_selector": false,
-        "enable_language_selector": false
-      },
+    "purelane_ticker": {
+      "type": "purelane-announcement",
       "blocks": {
-        "announcement-bar-0": {
-          "type": "announcement",
-          "settings": {
-            "text": "Welcome to our store",
-            "text_alignment": "center",
-            "color_scheme": "scheme-1",
-            "link": ""
-          }
+        "m1": {
+          "type": "message",
+          "settings": { "text": "Free shipping <strong>on every bundle across India</strong>" }
+        },
+        "m2": {
+          "type": "message",
+          "settings": { "text": "100% plant-based <strong>and non-toxic</strong>" }
+        },
+        "m3": {
+          "type": "message",
+          "settings": { "text": "Loved by <strong>30,000+ happy homes</strong>" }
+        },
+        "m4": {
+          "type": "message",
+          "settings": { "text": "Buy 3 <strong>at flat ₹499</strong>" }
         }
       },
-      "block_order": [
-        "announcement-bar-0"
-      ]
-    },
-    "header": {
-      "type": "header",
+      "block_order": ["m1", "m2", "m3", "m4"],
       "settings": {
-        "color_scheme": "scheme-1",
-        "menu_color_scheme": "scheme-1",
-        "logo_position": "middle-left",
+        "label": "Store announcements",
+        "speed": 30
+      }
+    },
+    "purelane_header": {
+      "type": "purelane-header",
+      "settings": {
         "menu": "main-menu",
+        "tagline": "Clean, simply",
+        "show_search": true,
         "menu_type_desktop": "dropdown",
-        "sticky_header_type": "on-scroll-up",
-        "show_line_separator": true,
-        "enable_country_selector": true,
-        "enable_language_selector": true,
-        "enable_customer_avatar": true,
-        "mobile_logo_position": "center",
-        "margin_bottom": 0,
-        "padding_top": 20,
-        "padding_bottom": 20
+        "menu_color_scheme": "scheme-1",
+        "enable_customer_avatar": true
       }
     }
   },
-  "order": [
-    "announcement-bar",
-    "header"
-  ]
+  "order": ["purelane_ticker", "purelane_header"]
 }

@@ -1,75 +1,215 @@
 {
   "sections": {
-    "image_banner": {
-      "type": "image-banner",
+    "hero": {
+      "type": "purelane-hero",
       "blocks": {
-        "heading": {
-          "type": "heading",
+        "slide-1": {
+          "type": "slide",
           "settings": {
-            "heading": "Browse our latest products",
-            "heading_size": "h0"
+            "label": "Single bottle",
+            "product_1": "kitchen-cleaner-foaming",
+            "discount": "percent"
           }
         },
-        "button": {
-          "type": "buttons",
+        "slide-2": {
+          "type": "slide",
           "settings": {
-            "button_label_1": "Shop all",
-            "button_link_1": "shopify://collections/all",
-            "button_style_secondary_1": true,
-            "button_label_2": "",
-            "button_link_2": "",
-            "button_style_secondary_2": false
+            "label": "Any 2 products",
+            "product_1": "tap-cleaner-limescale-remover",
+            "product_2": "kitchen-cleaner-foaming",
+            "price_product": "bundle-pick-2",
+            "discount": "amount"
+          }
+        },
+        "slide-3": {
+          "type": "slide",
+          "settings": {
+            "label": "Any 3 products",
+            "product_1": "tap-cleaner-limescale-remover",
+            "product_2": "kitchen-cleaner-foaming",
+            "product_3": "copper-bronze-brass-cleaner",
+            "price_product": "bundle-pick-3",
+            "discount": "amount"
+          }
+        },
+        "promise-1": {
+          "type": "promise",
+          "settings": { "icon": "leaf", "text": "Plant powered" }
+        },
+        "promise-2": {
+          "type": "promise",
+          "settings": { "icon": "shield", "text": "Safe for kids & pets" }
+        },
+        "promise-3": {
+          "type": "promise",
+          "settings": { "icon": "no-chem", "text": "Zero harsh chemicals" }
+        }
+      },
+      "block_order": ["slide-1", "slide-2", "slide-3", "promise-1", "promise-2", "promise-3"],
+      "settings": {
+        "heading": "Clean\nThat\nLasts",
+        "accent_last_line": true,
+        "show_rule": true,
+        "lede": "Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it.",
+        "cta_label": "Shop now",
+        "cta_url": "/#shop",
+        "cta_2_label": "How it works",
+        "cta_2_url": "/pages/how-it-works",
+        "autoplay": true,
+        "autoplay_interval": 3.8,
+        "promises_label": "Product promises",
+        "anchor": "top",
+        "backdrop_depth": "1",
+        "padding_top": 150,
+        "padding_bottom": 34
+      }
+    },
+    "reviews": {
+      "type": "purelane-reviews",
+      "settings": {
+        "kicker": "That's what they said",
+        "rating_collection": "bestsellers",
+        "rating_text": "4.8",
+        "count_text": "from 8,000+ reviews",
+        "homes_text": "Loved by 12 lakh+ homes",
+        "speed": 52,
+        "anchor": "reviews",
+        "backdrop_depth": "1",
+        "padding_top": 34,
+        "padding_bottom": 34
+      }
+    },
+    "combos": {
+      "type": "purelane-combos",
+      "blocks": {
+        "combo-1": {
+          "type": "combo",
+          "settings": {
+            "product": "combo-kitchen-essentials",
+            "flag": "Most popular",
+            "cta_label": "Shop bundle"
+          }
+        },
+        "combo-2": {
+          "type": "combo",
+          "settings": {
+            "product": "combo-laundry-care",
+            "cta_label": "Shop bundle"
+          }
+        },
+        "combo-3": {
+          "type": "combo",
+          "settings": {
+            "product": "combo-complete-home",
+            "highlight": true,
+            "flag": "Best value",
+            "save_label": "Biggest saving",
+            "cta_label": "Shop bundle"
+          }
+        },
+        "combo-4": {
+          "type": "combo",
+          "settings": {
+            "product": "combo-bathroom-deep-clean",
+            "cta_label": "Shop bundle"
+          }
+        },
+        "combo-5": {
+          "type": "combo",
+          "settings": {
+            "product": "combo-hard-water-kit",
+            "cta_label": "Shop bundle"
           }
         }
       },
-      "block_order": [
-        "heading",
-        "button"
-      ],
+      "block_order": ["combo-1", "combo-2", "combo-3", "combo-4", "combo-5"],
       "settings": {
-        "image_overlay_opacity": 40,
-        "image_height": "large",
-        "desktop_content_position": "bottom-center",
-        "show_text_box": false,
-        "image_behavior": "none",
-        "desktop_content_alignment": "center",
-        "color_scheme": "scheme-3",
-        "mobile_content_alignment": "center",
-        "stack_images_on_mobile": false,
-        "show_text_below": false
+        "kicker": "Pre-built to save you money",
+        "heading": "Best selling combos",
+        "lede": "Swipe through the boxes people order most. Each one is already priced below buying the same products on their own.",
+        "fine_print": "Inclusive of all taxes · COD available",
+        "swipe_cue": "Swipe for more combos",
+        "rail_note": "Tapping \"Shop bundle\" opens the bundle picker with these products already added. You can still swap anything before you pay.",
+        "anchor": "combos",
+        "backdrop_depth": "3",
+        "padding_top": 34,
+        "padding_bottom": 34
       }
     },
-    "featured_collection": {
-      "type": "featured-collection",
+    "bundles": {
+      "type": "purelane-bundles",
+      "blocks": {
+        "tier-2": {
+          "type": "tier",
+          "settings": {
+            "product": "bundle-pick-2",
+            "tag": "Starter",
+            "features": "Pick any two products\nFree shipping across India",
+            "cta_label": "Build this box",
+            "cta_url": "/#shop"
+          }
+        },
+        "tier-3": {
+          "type": "tier",
+          "settings": {
+            "product": "bundle-pick-3",
+            "tag": "Most popular",
+            "highlight": true,
+            "features": "Pick any three products\nCovers kitchen and laundry\nFree shipping across India",
+            "cta_label": "Build this box",
+            "cta_url": "/#shop"
+          }
+        },
+        "tier-5": {
+          "type": "tier",
+          "settings": {
+            "product": "bundle-pick-5",
+            "tag": "Whole home",
+            "features": "Pick any five products\nEvery room in one order\nFree shipping across India",
+            "cta_label": "Build this box",
+            "cta_url": "/#shop"
+          }
+        }
+      },
+      "block_order": ["tier-2", "tier-3", "tier-5"],
       "settings": {
-        "title": "Featured products",
-        "heading_size": "h2",
-        "description": "",
-        "show_description": false,
-        "description_style": "body",
-        "collection": "all",
+        "kicker": "Build your bundle",
+        "heading": "One box. Every room.",
+        "lede": "Mix and match across kitchen, laundry, home and skin. One flat price, no code needed, free shipping either way.",
+        "anchor": "bundles",
+        "backdrop_depth": "3",
+        "padding_top": 34,
+        "padding_bottom": 34
+      }
+    },
+    "shop": {
+      "type": "purelane-product-grid",
+      "settings": {
+        "collection": "bestsellers",
         "products_to_show": 8,
+        "kicker": "Bestsellers",
+        "heading": "Loved by 30,000 homes",
+        "show_rating": true,
+        "show_badge": true,
         "columns_desktop": 4,
-        "color_scheme": "scheme-1",
-        "full_width": false,
-        "show_view_all": true,
-        "view_all_style": "solid",
-        "enable_desktop_slider": false,
-        "swipe_on_mobile": false,
-        "image_ratio": "adapt",
-        "image_shape": "default",
-        "show_secondary_image": true,
-        "show_vendor": false,
-        "show_rating": false,
-        "quick_add": "none",
         "columns_mobile": "2",
-        "padding_top": 44,
-        "padding_bottom": 36
+        "show_view_all": false,
+        "view_all_label": "View all",
+        "anchor": "shop",
+        "backdrop_depth": "3",
+        "padding_top": 34,
+        "padding_bottom": 34
+      }
+    },
+    "sticky-cta": {
+      "type": "purelane-sticky-cta",
+      "settings": {
+        "title": "Pick any 3, pay ₹499",
+        "subtitle": "Free shipping, always",
+        "cta_label": "Build bundle",
+        "cta_url": "/#bundles"
       }
     }
   },
-  "order": [
-    "image_banner",
-    "featured_collection"
-  ]
+  "order": ["hero", "reviews", "combos", "bundles", "shop", "sticky-cta"]
 }
