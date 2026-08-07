@@ -1,0 +1,404 @@
+{{ 'section-purelane-hero.css' | asset_url | stylesheet_tag: preload: true }}
+<script src="{{ 'purelane.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign heading_id = 'purelane-hero-heading-' | append: section.id
+  assign slides = section.blocks | where: 'type', 'slide'
+  assign promises = section.blocks | where: 'type', 'promise'
+
+  assign heading_lines = section.settings.heading | strip | newline_to_br | split: '<br />'
+  assign last_line = heading_lines.size | minus: 1
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    --pl-pt: {{ section.settings.padding_top }}px;
+    --pl-pb: {{ section.settings.padding_bottom }}px;
+  }
+{%- endstyle -%}
+
+<section
+  id="{{ section.settings.anchor | handleize | default: section.id }}"
+  class="pl-section pl-hero"
+  data-pl-scene="{{ section.settings.backdrop_depth }}"
+  aria-labelledby="{{ heading_id }}"
+>
+  <div class="pl-hero__grid">
+    <div class="pl-hero__copy">
+      <h1 class="pl-display-1 pl-hero__heading" id="{{ heading_id }}">
+        {%- for line in heading_lines -%}
+          {%- assign clean = line | strip -%}
+          {%- if clean == blank -%}{%- continue -%}{%- endif -%}
+          {%- if section.settings.accent_last_line and forloop.index0 == last_line -%}
+            <em>{{ clean }}</em>
+          {%- else -%}
+            {{ clean }}
+          {%- endif -%}
+          {%- unless forloop.last %}<br>{% endunless -%}
+        {%- endfor -%}
+      </h1>
+
+      {%- if section.settings.show_rule -%}
+        <div class="pl-rule" aria-hidden="true">
+          <i></i>
+          {% render 'purelane-icon', icon: 'leaf' %}
+          <i></i>
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.lede != blank -%}
+        <p class="pl-lede">{{ section.settings.lede }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.cta_label != blank or section.settings.cta_2_label != blank -%}
+        <div class="pl-hero__cta">
+          {%- if section.settings.cta_label != blank -%}
+            <a href="{{ section.settings.cta_url | default: '#' }}" class="pl-btn pl-btn--primary">
+              {{ section.settings.cta_label }}
+              {% render 'purelane-icon', icon: 'arrow' %}
+            </a>
+          {%- endif -%}
+          {%- if section.settings.cta_2_label != blank -%}
+            <a href="{{ section.settings.cta_2_url | default: '#' }}" class="pl-btn pl-btn--ghost">
+              {{ section.settings.cta_2_label }}
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- comment -%}
+      One list, two presentations. The prototype shipped the promises twice —
+      a desktop rail and a mobile strip — so screen readers heard all three
+      claims twice on every page. Same nodes, CSS decides the shape.
+    {%- endcomment -%}
+    {%- if promises.size > 0 -%}
+      <ul class="pl-hero__promises" aria-label="{{ section.settings.promises_label | escape }}">
+        {%- for block in promises -%}
+          <li {{ block.shopify_attributes }}>
+            <span class="pl-hero__promise-icon">{% render 'purelane-icon', icon: block.settings.icon %}</span>
+            <span class="pl-hero__promise-text">{{ block.settings.text }}</span>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    {%- if slides.size > 0 -%}
+      <purelane-stage
+        class="pl-hero__prod"
+        data-autoplay="{% if section.settings.autoplay %}{{ section.settings.autoplay_interval }}{% else %}0{% endif %}"
+      >
+        <div class="pl-hero__stage">
+          {%- for block in slides -%}
+            {%- liquid
+              assign items = ''
+              for i in (1..3)
+                assign key = 'product_' | append: i
+                assign p = block.settings[key]
+                if p != blank
+                  assign items = items | append: p.id | append: ','
+                endif
+              endfor
+              assign item_ids = items | split: ','
+              assign price_product = block.settings.price_product | default: block.settings.product_1
+
+              # Only the slide that is actually on screen at first paint is
+              # eager, and only its first bottle is the LCP candidate.
+              if forloop.first
+                assign slide_loading = 'eager'
+              else
+                assign slide_loading = 'lazy'
+              endif
+            -%}
+            <div
+              class="pl-hero__slide{% if forloop.first %} is-on{% endif %}"
+              data-count="{{ item_ids.size }}"
+              id="pl-hero-slide-{{ section.id }}-{{ forloop.index }}"
+              role="tabpanel"
+              aria-labelledby="pl-hero-tab-{{ section.id }}-{{ forloop.index }}"
+              {% unless forloop.first %}
+                aria-hidden="true"
+              {% endunless %}
+              {{ block.shopify_attributes }}
+            >
+              {%- for i in (1..3) -%}
+                {%- liquid
+                  assign key = 'product_' | append: i
+                  assign p = block.settings[key]
+                  assign lcp = nil
+                  if slide_loading == 'eager' and forloop.first
+                    assign lcp = 'high'
+                  endif
+                -%}
+                {%- if p != blank -%}
+                  {%- comment -%}
+                    Hero renders are taller and tighter than catalogue shots, so
+                    the product carries its own custom.hero_image. Falls back to
+                    the featured image when a merchant has not set one.
+                  {%- endcomment -%}
+                  {%- render 'purelane-media',
+                    product: p,
+                    image: p.metafields.custom.hero_image.value,
+                    sizes: '(min-width: 1200px) 280px, (min-width: 900px) 22vw, 40vw',
+                    loading: slide_loading,
+                    fetchpriority: lcp,
+                    class: 'pl-hero__bottle'
+                  -%}
+                {%- endif -%}
+              {%- endfor -%}
+
+              {%- if price_product != blank -%}
+                <div class="pl-glass-2 pl-hero__tag">
+                  {%- if block.settings.label != blank -%}
+                    <span class="pl-hero__tag-label">{{ block.settings.label }}</span>
+                  {%- endif -%}
+                  {%- render 'purelane-price',
+                    product: price_product,
+                    discount: block.settings.discount,
+                    class: 'pl-hero__price'
+                  -%}
+                </div>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        </div>
+
+        {%- if slides.size > 1 -%}
+          <div class="pl-hero__dots" role="tablist" aria-label="{{ 'purelane.hero.tablist' | t }}">
+            {%- for block in slides -%}
+              <button
+                type="button"
+                role="tab"
+                id="pl-hero-tab-{{ section.id }}-{{ forloop.index }}"
+                aria-controls="pl-hero-slide-{{ section.id }}-{{ forloop.index }}"
+                aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+                tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+              >
+                <span class="pl-vh">
+                  {{- block.settings.label | default: forloop.index -}}
+                </span>
+              </button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </purelane-stage>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane hero",
+  "tag": "section",
+  "class": "purelane-section",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "textarea",
+      "id": "heading",
+      "default": "Clean\nThat\nLasts",
+      "label": "Heading",
+      "info": "One line per row. Keep it to three short words for the display setting to hold at 375px."
+    },
+    {
+      "type": "checkbox",
+      "id": "accent_last_line",
+      "default": true,
+      "label": "Tint the last line"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rule",
+      "default": true,
+      "label": "Show leaf divider"
+    },
+    {
+      "type": "textarea",
+      "id": "lede",
+      "default": "Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it.",
+      "label": "Intro text"
+    },
+    {
+      "type": "header",
+      "content": "Buttons"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "default": "Shop now",
+      "label": "Primary button label"
+    },
+    {
+      "type": "url",
+      "id": "cta_url",
+      "label": "Primary button link"
+    },
+    {
+      "type": "text",
+      "id": "cta_2_label",
+      "default": "How it works",
+      "label": "Secondary button label"
+    },
+    {
+      "type": "url",
+      "id": "cta_2_url",
+      "label": "Secondary button link"
+    },
+    {
+      "type": "header",
+      "content": "Product stage"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "default": true,
+      "label": "Rotate automatically",
+      "info": "Never rotates for visitors who ask for reduced motion, and pauses on hover, on focus and when scrolled out of view."
+    },
+    {
+      "type": "range",
+      "id": "autoplay_interval",
+      "min": 2,
+      "max": 9,
+      "step": 0.2,
+      "unit": "s",
+      "default": 3.8,
+      "label": "Seconds per slide"
+    },
+    {
+      "type": "text",
+      "id": "promises_label",
+      "default": "Product promises",
+      "label": "Promise list label",
+      "info": "Read out by screen readers before the promise list."
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "text",
+      "id": "anchor",
+      "default": "top",
+      "label": "Anchor ID"
+    },
+    {
+      "type": "select",
+      "id": "backdrop_depth",
+      "options": [
+        { "value": "1", "label": "1 — surface" },
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4 — deep" }
+      ],
+      "default": "1",
+      "label": "Backdrop depth"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 240,
+      "step": 2,
+      "unit": "px",
+      "default": 150,
+      "label": "Top padding",
+      "info": "Leaves room for the floating header."
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 34,
+      "label": "Bottom padding"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Product slide",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "default": "Single bottle",
+          "label": "Label"
+        },
+        {
+          "type": "product",
+          "id": "product_1",
+          "label": "Product 1"
+        },
+        {
+          "type": "product",
+          "id": "product_2",
+          "label": "Product 2",
+          "info": "Optional. Two products sit side by side, the second one taller."
+        },
+        {
+          "type": "product",
+          "id": "product_3",
+          "label": "Product 3",
+          "info": "Optional. With three, the middle one is tallest."
+        },
+        {
+          "type": "product",
+          "id": "price_product",
+          "label": "Price comes from",
+          "info": "For a multi-product slide, point this at the bundle product so the price and the saving are the real ones. Defaults to product 1."
+        },
+        {
+          "type": "select",
+          "id": "discount",
+          "options": [
+            { "value": "percent", "label": "Percentage off" },
+            { "value": "amount", "label": "Amount saved" },
+            { "value": "none", "label": "Hide" }
+          ],
+          "default": "percent",
+          "label": "Saving shown as"
+        }
+      ]
+    },
+    {
+      "type": "promise",
+      "name": "Promise",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "options": [
+            { "value": "leaf", "label": "Leaf" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "no-chem", "label": "No chemicals" }
+          ],
+          "default": "leaf",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "default": "Plant powered",
+          "label": "Text"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane hero",
+      "blocks": [
+        { "type": "slide", "settings": { "label": "Single bottle" } },
+        { "type": "slide", "settings": { "label": "Any 2 products", "discount": "amount" } },
+        { "type": "slide", "settings": { "label": "Any 3 products", "discount": "amount" } },
+        { "type": "promise", "settings": { "icon": "leaf", "text": "Plant powered" } },
+        { "type": "promise", "settings": { "icon": "shield", "text": "Safe for kids & pets" } },
+        { "type": "promise", "settings": { "icon": "no-chem", "text": "Zero harsh chemicals" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
