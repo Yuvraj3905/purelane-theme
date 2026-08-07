@@ -3,8 +3,8 @@
 The `purelane-homepage.html` prototype, rebuilt as production Shopify sections
 on stock Dawn 15.5.0.
 
-**Dev store:** _fill in_
-**Password:** _fill in_
+**Dev store:** https://purelane-dev-zmfgoncs.myshopify.com
+**Storefront password:** sent with the submission email.
 
 ## The five sections
 
