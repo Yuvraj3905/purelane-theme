@@ -1,0 +1,274 @@
+{{ 'section-purelane-reviews.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'purelane.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign heading_id = 'purelane-reviews-heading-' | append: section.id
+
+  # Merchant-picked order first; otherwise everything in the review metaobject.
+  assign reviews = section.settings.reviews
+  if reviews == blank or reviews.size == 0
+    assign reviews = shop.metaobjects.purelane_review.values
+  endif
+
+  # A marquee has to be wider than the viewport to loop without a gap. One
+  # card is 284px plus a 12px gap, so repeat the set until it clears 2400px.
+  assign strip_width = reviews.size | times: 296
+  assign repeats = 2
+  if strip_width > 0
+    assign needed = 2400 | divided_by: strip_width | plus: 1
+    if needed > repeats
+      assign repeats = needed
+    endif
+  endif
+
+  # Aggregate rating. Real numbers when a collection is picked, otherwise the
+  # merchant's own copy.
+  assign agg_rating = section.settings.rating_text
+  assign agg_count = section.settings.count_text
+  if section.settings.rating_collection != blank
+    assign total_count = 0
+    assign weighted = 0
+    for product in section.settings.rating_collection.products
+      assign c = product.metafields.reviews.rating_count.value | default: 0
+      assign r = product.metafields.reviews.rating.value
+      if c > 0 and r != blank
+        assign total_count = total_count | plus: c
+        assign weighted = r.rating | times: c | plus: weighted
+      endif
+    endfor
+    if total_count > 0
+      assign agg_rating = weighted | times: 1.0 | divided_by: total_count | round: 1
+      assign agg_count = 'purelane.reviews.from_count' | t: count: total_count
+    endif
+  endif
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    --pl-pt: {{ section.settings.padding_top }}px;
+    --pl-pb: {{ section.settings.padding_bottom }}px;
+    --pl-marquee-speed: {{ section.settings.speed }}s;
+    /* The loop shifts by exactly one copy of the set, whatever the repeat count. */
+    --pl-marquee-repeats: {{ repeats }};
+  }
+{%- endstyle -%}
+
+<section
+  id="{{ section.settings.anchor | handleize | default: section.id }}"
+  class="pl-section pl-reviews"
+  data-pl-scene="{{ section.settings.backdrop_depth }}"
+  aria-labelledby="{{ heading_id }}"
+>
+  <div class="pl-wrap">
+    <div class="pl-reviews__head scroll-trigger animate--pl-rise" data-pl-marquee-controls>
+      <h2 class="pl-kicker" id="{{ heading_id }}">{{ section.settings.kicker }}</h2>
+
+      {%- if agg_rating != blank -%}
+        <p class="pl-reviews__agg">
+          <span class="pl-stars" aria-hidden="true">★★★★★</span>
+          <b>{{ agg_rating }}</b>
+          {{ agg_count }}
+        </p>
+      {%- endif -%}
+
+      {%- if section.settings.homes_text != blank -%}
+        <p class="pl-reviews__agg">{{ section.settings.homes_text }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- if reviews.size > 0 -%}
+    <purelane-marquee
+      class="pl-reviews__rail scroll-trigger animate--pl-rise"
+      data-pause-label="{{ 'purelane.reviews.pause' | t | escape }}"
+      data-play-label="{{ 'purelane.reviews.play' | t | escape }}"
+      data-rail-label="{{ 'purelane.reviews.list' | t | escape }}"
+    >
+      {%- comment -%}
+        WCAG 2.2.2: anything that moves for more than five seconds needs a way
+        to stop it. The prototype only paused on hover, which no keyboard or
+        touch user can reach. Rendered by the custom element so it never shows
+        up without working JS behind it.
+      {%- endcomment -%}
+      <div class="pl-reviews__track" role="list" aria-label="{{ 'purelane.reviews.list' | t }}">
+        {%- for i in (1..repeats) -%}
+          {%- assign is_clone = false -%}
+          {%- unless forloop.first %}{% assign is_clone = true %}{% endunless -%}
+          {%- for review in reviews -%}
+            {%- liquid
+              assign r = review.rating.value
+              assign stars = 5
+              if r != blank
+                assign stars = r.rating | round
+              endif
+            -%}
+            <article
+              class="pl-glass-2 pl-review"
+              {% if is_clone %}
+                aria-hidden="true"
+              {% else %}
+                role="listitem"
+              {% endif %}
+            >
+              {%- if r != blank -%}
+                <p class="pl-stars pl-review__stars">
+                  <span aria-hidden="true">
+                    {%- for s in (1..stars) %}★{% endfor -%}
+                  </span>
+                  <span class="pl-vh">
+                    {{- 'purelane.rating.aria' | t: rating: r.rating, max: r.scale_max -}}
+                  </span>
+                </p>
+              {%- endif -%}
+
+              {%- if review.heading.value != blank -%}
+                <h3 class="pl-review__title">{{ review.heading.value }}</h3>
+              {%- endif -%}
+
+              {%- if review.body.value != blank -%}
+                <p class="pl-review__body">{{ review.body.value }}</p>
+              {%- endif -%}
+
+              <p class="pl-review__who">
+                {%- if review.verified.value -%}
+                  {% render 'purelane-icon', icon: 'verified' %}
+                  <span class="pl-vh">{{ 'purelane.reviews.verified' | t }}</span>
+                {%- endif -%}
+                <b>
+                  {%- if review.author.value != blank -%}
+                    {{- review.author.value -}}
+                  {%- else -%}
+                    {{- 'purelane.reviews.anonymous' | t -}}
+                  {%- endif -%}
+                </b>
+                {%- if review.product.value != blank -%}
+                  <span><span aria-hidden="true">·</span> {{ review.product.value.title }}</span>
+                {%- endif -%}
+              </p>
+            </article>
+          {%- endfor -%}
+        {%- endfor -%}
+      </div>
+    </purelane-marquee>
+  {%- elsif request.design_mode -%}
+    <div class="pl-wrap">
+      <p class="pl-lede">
+        No reviews yet. Add entries to the Purelane review metaobject in Content, then pick them here.
+      </p>
+    </div>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Purelane reviews",
+  "tag": "section",
+  "class": "purelane-section",
+  "settings": [
+    {
+      "type": "metaobject_list",
+      "id": "reviews",
+      "metaobject_type": "purelane_review",
+      "label": "Reviews",
+      "info": "Pick and order the reviews to show. Leave empty to show every review in Content › Metaobjects."
+    },
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "kicker",
+      "default": "That's what they said",
+      "label": "Heading"
+    },
+    {
+      "type": "collection",
+      "id": "rating_collection",
+      "label": "Average rating from",
+      "info": "Averages the review ratings of every product in this collection. Leave empty to type the numbers below by hand."
+    },
+    {
+      "type": "text",
+      "id": "rating_text",
+      "default": "4.8",
+      "label": "Rating",
+      "info": "Used only when no collection is picked above."
+    },
+    {
+      "type": "text",
+      "id": "count_text",
+      "default": "from 8,000+ reviews",
+      "label": "Rating caption"
+    },
+    {
+      "type": "text",
+      "id": "homes_text",
+      "default": "Loved by 12 lakh+ homes",
+      "label": "Second line"
+    },
+    {
+      "type": "header",
+      "content": "Motion"
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "min": 20,
+      "max": 120,
+      "step": 2,
+      "unit": "s",
+      "default": 52,
+      "label": "Seconds per loop",
+      "info": "Higher is slower. The rail never moves for visitors who ask for reduced motion."
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "text",
+      "id": "anchor",
+      "default": "reviews",
+      "label": "Anchor ID"
+    },
+    {
+      "type": "select",
+      "id": "backdrop_depth",
+      "options": [
+        { "value": "1", "label": "1 — surface" },
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4 — deep" }
+      ],
+      "default": "1",
+      "label": "Backdrop depth"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 34,
+      "label": "Top padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 34,
+      "label": "Bottom padding"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane reviews"
+    }
+  ]
+}
+{% endschema %}
