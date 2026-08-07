@@ -1,0 +1,99 @@
+{%- comment -%}
+  The product card. Used by the shop grid today; written so the combos and
+  bundles sections can reuse the pieces (media, price, rating) without
+  duplicating markup.
+
+  Accepts:
+  - product        (required)
+  - section_id     (required) for unique form ids
+  - order          integer, drives the reveal stagger
+  - image_sizes    sizes attribute
+  - image_loading  'eager' | 'lazy'
+  - show_rating    default true
+  - show_badge     default true
+  - reveal         default true
+{%- endcomment -%}
+
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign form_id = 'purelane-add-' | append: section_id | append: '-' | append: product.id
+  assign title_id = 'purelane-title-' | append: section_id | append: '-' | append: product.id
+
+  assign badge = product.metafields.custom.badge.value
+  assign show_rating = show_rating | default: true, allow_false: true
+  assign show_badge = show_badge | default: true, allow_false: true
+  assign reveal = reveal | default: true, allow_false: true
+-%}
+
+<article
+  class="pl-card pl-glass{% if reveal %} scroll-trigger animate--pl-rise{% endif %}"
+  {% if order %}
+    style="--pl-order: {{ order }};"
+  {% endif %}
+>
+  <div class="pl-card__shot">
+    {%- if show_badge -%}
+      {%- if product.available == false -%}
+        <span class="pl-card__pill pl-card__pill--out">{{ 'products.product.sold_out' | t }}</span>
+      {%- elsif badge != blank -%}
+        <span class="pl-card__pill">{{ badge }}</span>
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- render 'purelane-media',
+      product: product,
+      sizes: image_sizes,
+      loading: image_loading,
+      class: 'pl-card__media'
+    -%}
+  </div>
+
+  <h3 class="pl-card__title" id="{{ title_id }}">
+    <a href="{{ product.url }}">{{ product.title }}</a>
+  </h3>
+
+  {%- if show_rating -%}
+    {% render 'purelane-rating', product: product %}
+  {%- endif -%}
+
+  {% render 'purelane-price', product: product, class: 'pl-card__price' %}
+
+  {%- comment -%}
+    Real add-to-cart. Dawn's <product-form> element gives us the AJAX post,
+    the cart drawer refresh and the error handling, so there is no bespoke
+    cart JS in this theme. Multi-variant products go to the product page
+    instead of guessing a variant.
+  {%- endcomment -%}
+  {%- if product.available == false -%}
+    <button type="button" class="pl-btn pl-btn--ghost pl-btn--sm pl-btn--full" disabled>
+      {{ 'products.product.sold_out' | t }}
+    </button>
+  {%- elsif product.variants.size > 1 -%}
+    <a
+      href="{{ product.url }}"
+      class="pl-btn pl-btn--ghost pl-btn--sm pl-btn--full"
+      aria-labelledby="{{ form_id }}-label {{ title_id }}"
+      id="{{ form_id }}-label"
+    >
+      {{ 'products.product.choose_options' | t }}
+    </a>
+  {%- else -%}
+    <product-form data-section-id="{{ section_id }}">
+      {%- form 'product', product, id: form_id, class: 'pl-card__form', novalidate: 'novalidate' -%}
+        <input type="hidden" name="id" value="{{ variant.id }}">
+        <input type="hidden" name="quantity" value="1">
+        <button
+          type="submit"
+          name="add"
+          id="{{ form_id }}-submit"
+          class="pl-btn pl-btn--ghost pl-btn--sm pl-btn--full"
+          aria-labelledby="{{ form_id }}-submit {{ title_id }}"
+        >
+          <span>{{ 'products.product.add_to_cart' | t }}</span>
+          <span class="sold-out-message hidden">{{ 'products.product.sold_out' | t }}</span>
+          {%- render 'loading-spinner' -%}
+        </button>
+      {%- endform -%}
+    </product-form>
+  {%- endif -%}
+</article>

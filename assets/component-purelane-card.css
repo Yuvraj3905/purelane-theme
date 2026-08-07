@@ -1,0 +1,112 @@
+/* Product card. Shared by the shop grid and available to any other section
+   that wants the same tile. */
+
+.pl-card {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.pl-card__shot {
+  position: relative;
+  height: 150px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.6), rgba(236, 230, 247, 0.42));
+  border: 1px solid rgba(75, 58, 143, 0.1);
+}
+
+.pl-card__media {
+  height: 122px;
+}
+
+.pl-card__media img {
+  filter: drop-shadow(0 8px 13px rgba(0, 74, 66, 0.13));
+}
+
+.pl-card__pill {
+  position: absolute;
+  z-index: 1;
+  top: 9px;
+  left: 9px;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(201, 118, 29, 0.34);
+  color: var(--pl-leaf-text);
+}
+
+.pl-card__pill--out {
+  border-color: rgba(75, 58, 143, 0.3);
+  color: var(--pl-ink);
+}
+
+.pl-card__title {
+  font-family: var(--pl-font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--pl-surface);
+  line-height: 1.2;
+  margin: 0 0 7px;
+  /* A 90-character product title has to wrap somewhere. */
+  overflow-wrap: anywhere;
+}
+
+.pl-card__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.pl-card .pl-rating {
+  margin-bottom: 10px;
+}
+
+/* Price sits on the auto margin so every card in a row lines its price and
+   button up, however many lines the title took. */
+.pl-card__price {
+  margin-top: auto;
+  padding-top: 10px;
+  margin-bottom: 12px;
+  font-size: 12px;
+}
+
+.pl-card__price strong {
+  font-size: 18px;
+}
+
+.pl-card__price .pl-price__save {
+  font-size: 10px;
+}
+
+.pl-card__form {
+  margin: 0;
+}
+
+@media screen and (max-width: 759px) {
+  .pl-card__shot {
+    height: 126px;
+  }
+
+  .pl-card__media {
+    height: 108px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .pl-card {
+    transition: transform 0.4s var(--pl-ease);
+  }
+
+  .pl-card:hover {
+    transform: translateY(-5px);
+  }
+}
