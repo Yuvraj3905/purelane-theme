@@ -1,0 +1,64 @@
+{%- comment -%}
+  Price row: current price, struck-through compare-at, and the saving badge.
+
+  Everything is derived from the product, so a merchant changing a price or
+  ending a sale in admin is the only edit needed — the "33% off" and
+  "Save ₹398" strings in the prototype were typed by hand.
+
+  Prices use money_without_trailing_zeros so ₹499 does not read as ₹499.00 —
+  the design shows whole rupees, and amounts with real paise still show them.
+
+  Accepts:
+  - product   (required)
+  - discount  'percent' | 'amount' | 'none'  (default 'percent')
+  - class     extra classes on the wrapper
+{%- endcomment -%}
+
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign price = variant.price | default: product.price
+  assign compare = variant.compare_at_price | default: product.compare_at_price
+  assign price_money = price | money_without_trailing_zeros
+  assign on_sale = false
+  if compare > price
+    assign on_sale = true
+    assign saving = compare | minus: price
+    assign saving_money = saving | money_without_trailing_zeros
+    assign saving_pct = saving | times: 100.0 | divided_by: compare | round
+  endif
+  assign discount_style = discount | default: 'percent'
+-%}
+
+<div class="pl-price {{ class }}">
+  <strong>
+    <span class="pl-vh">
+      {%- if on_sale -%}
+        {{- 'products.product.price.sale_price' | t -}}
+      {%- else -%}
+        {{- 'products.product.price.regular_price' | t -}}
+      {%- endif -%}
+    </span>
+    {%- if product.price_varies -%}
+      {{ 'products.product.price.from_price_html' | t: price: price_money }}
+    {%- else -%}
+      {{ price_money }}
+    {%- endif -%}
+  </strong>
+
+  {%- if on_sale -%}
+    <s>
+      <span class="pl-vh">{{ 'products.product.price.regular_price' | t }}</span>
+      {{ compare | money_without_trailing_zeros }}
+    </s>
+
+    {%- unless discount_style == 'none' -%}
+      <em class="pl-price__save">
+        {%- if discount_style == 'amount' -%}
+          {{ 'purelane.price.save' | t: amount: saving_money }}
+        {%- else -%}
+          {{ 'purelane.price.percent_off' | t: percent: saving_pct }}
+        {%- endif -%}
+      </em>
+    {%- endunless -%}
+  {%- endif -%}
+</div>

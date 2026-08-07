@@ -1,0 +1,39 @@
+{%- comment -%}
+  Centred kicker / heading / leaf rule / lede block used above most sections.
+
+  Accepts:
+  - kicker    small caps line above the heading
+  - heading   the h2 text. Wrap a word in <em> to tint it with the accent.
+  - lede      supporting paragraph
+  - rule      show the leaf divider, default true
+  - align     'center' (default) or 'start'
+  - id        id for the heading, so the section can point aria-labelledby at it
+{%- endcomment -%}
+
+{%- liquid
+  assign rule = rule | default: true, allow_false: true
+-%}
+
+{%- if kicker != blank or heading != blank or lede != blank -%}
+  <div class="pl-head{% if align == 'start' %} pl-head--start{% endif %}">
+    {%- if kicker != blank -%}
+      <span class="pl-kicker">{{ kicker }}</span>
+    {%- endif -%}
+
+    {%- if heading != blank -%}
+      <h2 class="pl-display-2" {% if id %}id="{{ id }}"{% endif %}>{{ heading }}</h2>
+    {%- endif -%}
+
+    {%- if rule -%}
+      <div class="pl-rule" aria-hidden="true">
+        <i></i>
+        {% render 'purelane-icon', icon: 'leaf' %}
+        <i></i>
+      </div>
+    {%- endif -%}
+
+    {%- if lede != blank -%}
+      <p class="pl-lede">{{ lede }}</p>
+    {%- endif -%}
+  </div>
+{%- endif -%}

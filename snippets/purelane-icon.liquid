@@ -1,0 +1,55 @@
+{%- comment -%}
+  Inline icon set. Kept in one snippet so the same leaf/arrow/tick appears
+  identically in every section and there is one place to edit it.
+
+  Accepts:
+  - icon: leaf | shield | no-chem | arrow | tick | verified | pause | play
+  - size: px, optional (CSS handles most cases)
+
+  Usage: {% render 'purelane-icon', icon: 'leaf' %}
+{%- endcomment -%}
+
+{%- liquid
+  assign common = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"'
+  if size
+    assign dims = 'width="' | append: size | append: '" height="' | append: size | append: '"'
+  endif
+-%}
+
+{%- case icon -%}
+  {%- when 'leaf' -%}
+    <svg {{ common }} {{ dims }} stroke-width="1.6">
+      <path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z" />
+      <path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z" />
+    </svg>
+  {%- when 'shield' -%}
+    <svg {{ common }} {{ dims }} stroke-width="1.6">
+      <path d="M12 3 4.5 6v6.2c0 4.3 3.1 7.6 7.5 8.8 4.4-1.2 7.5-4.5 7.5-8.8V6L12 3Z" />
+      <path d="m9 12 2.2 2.2L15.4 10" />
+    </svg>
+  {%- when 'no-chem' -%}
+    <svg {{ common }} {{ dims }} stroke-width="1.6">
+      <circle cx="12" cy="12" r="8.4" />
+      <path d="M6.4 17.6 17.6 6.4" />
+    </svg>
+  {%- when 'arrow' -%}
+    <svg {{ common }} {{ dims }} stroke-width="2.2">
+      <path d="M5 12h13m-5-6 6 6-6 6" />
+    </svg>
+  {%- when 'tick' -%}
+    <svg {{ common }} {{ dims }} stroke-width="2.4">
+      <path d="m5 13 4 4L19 7" />
+    </svg>
+  {%- when 'verified' -%}
+    <svg {{ common }} {{ dims }} stroke-width="3">
+      <path d="m5 13 4 4L19 7" />
+    </svg>
+  {%- when 'pause' -%}
+    <svg {{ common }} {{ dims }} stroke-width="2">
+      <path d="M9.5 5v14M14.5 5v14" />
+    </svg>
+  {%- when 'play' -%}
+    <svg viewBox="0 0 24 24" fill="currentColor" {{ dims }} aria-hidden="true" focusable="false">
+      <path d="M8 5.4v13.2a1 1 0 0 0 1.53.85l10-6.6a1 1 0 0 0 0-1.7l-10-6.6A1 1 0 0 0 8 5.4Z" />
+    </svg>
+{%- endcase -%}

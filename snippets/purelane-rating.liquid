@@ -1,0 +1,36 @@
+{%- comment -%}
+  Rating line: "★ 4.8 · 237 reviews".
+
+  Reads Shopify's standard review metafields (reviews.rating, a rating-type
+  metafield, and reviews.rating_count). Any review app that follows the
+  standard — Shopify's own, Judge.me, Okendo, Loox — writes into these, so the
+  numbers stay live instead of being typed into Liquid.
+
+  Renders nothing when a product has no rating yet, which is the correct
+  behaviour for a new product rather than showing "★ 0.0 · 0 reviews".
+
+  Accepts:
+  - product (required)
+  - class
+{%- endcomment -%}
+
+{%- liquid
+  assign rating = product.metafields.reviews.rating.value
+  assign count = product.metafields.reviews.rating_count.value
+-%}
+
+{%- if rating != blank and rating.rating > 0 -%}
+  <div class="pl-rating {{ class }}">
+    <b>
+      <span aria-hidden="true">★</span>
+      {{- rating.rating }}
+    </b>
+    <span class="pl-vh">
+      {{- 'purelane.rating.aria' | t: rating: rating.rating, max: rating.scale_max -}}
+    </span>
+    {%- if count > 0 -%}
+      <span aria-hidden="true">·</span>
+      <span>{{ 'purelane.rating.count' | t: count: count }}</span>
+    {%- endif -%}
+  </div>
+{%- endif -%}

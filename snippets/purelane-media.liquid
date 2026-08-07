@@ -1,0 +1,89 @@
+{%- comment -%}
+  Product shot, or a graceful stand-in when the product has no image.
+
+  The prototype drew every bottle as a base64 SVG background-image on an empty
+  <span role="img">. That is ~100KB of un-cacheable CSS, cannot be lazy loaded,
+  and gives screen readers a role with no real content. This renders a real
+  <img> off Shopify's CDN instead, and falls back to the dashed leaf tile the
+  prototype already used for "product with no art" inside the combo trays.
+
+  Accepts:
+  - product      (required unless image given) product object
+  - image        explicit image/media object, wins over the product's own
+  - height       CSS height for the box, e.g. '150px' or 'clamp(...)'
+  - width        optional CSS width for the box (placeholder tiles need it)
+  - sizes        sizes attribute, default '(min-width: 760px) 25vw, 45vw'
+  - loading      'eager' or 'lazy' (default lazy)
+  - fetchpriority 'high' for the LCP candidate only
+  - class        extra classes on the wrapper
+  - alt          override alt text
+{%- endcomment -%}
+
+{%- liquid
+  assign img = image
+  if img == blank and product != blank
+    assign img = product.featured_media.preview_image
+  endif
+
+  # The box gets the image's own aspect ratio, so setting a height anywhere
+  # gives the right width without the caller knowing the image. This is the
+  # same trick the prototype used with its per-product aspect-ratio classes,
+  # except the number comes from the image instead of being typed in.
+  assign box_style = ''
+  if img != blank
+    assign box_style = '--pl-ar:' | append: img.aspect_ratio | append: ';'
+  endif
+  if height != blank
+    assign box_style = box_style | append: 'height:' | append: height | append: ';'
+  endif
+  if width != blank
+    assign box_style = box_style | append: 'width:' | append: width | append: ';'
+  endif
+
+  assign img_sizes = sizes | default: '(min-width: 760px) 25vw, 45vw'
+  assign img_loading = loading | default: 'lazy'
+
+  assign img_alt = alt
+  if img_alt == blank
+    assign img_alt = img.alt
+  endif
+  if img_alt == blank
+    assign img_alt = product.title
+  endif
+-%}
+
+{%- if img != blank -%}
+  <div class="pl-media {{ class }}" {% if box_style != blank %}style="{{ box_style }}"{% endif %}>
+    <img
+      src="{{ img | image_url: width: 600 }}"
+      srcset="
+        {{ img | image_url: width: 200 }} 200w,
+        {{ img | image_url: width: 400 }} 400w,
+        {{ img | image_url: width: 600 }} 600w,
+        {{ img | image_url: width: 900 }} 900w
+      "
+      sizes="{{ img_sizes }}"
+      width="{{ img.width }}"
+      height="{{ img.height }}"
+      alt="{{ img_alt | escape }}"
+      loading="{{ img_loading }}"
+      {% if fetchpriority %}fetchpriority="{{ fetchpriority }}"{% endif %}
+      decoding="async"
+    >
+  </div>
+{%- else -%}
+  {%- comment -%}
+    No image on the product. Decorative on purpose: the product name is always
+    rendered next to it in every section that uses this, so announcing
+    "placeholder" twice would just be noise.
+  {%- endcomment -%}
+  <div
+    class="pl-media pl-media--empty {{ class }}"
+    {% if box_style != blank %}
+      style="{{ box_style }}"
+    {% endif %}
+    role="presentation"
+  >
+    {% render 'purelane-icon', icon: 'leaf' %}
+  </div>
+{%- endif -%}
