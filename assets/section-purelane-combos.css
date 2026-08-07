@@ -1,0 +1,258 @@
+/* Best-selling combos rail */
+
+.pl-combos__rail {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  /* Bleeds to the viewport edge so a card can be half-visible at the fold. */
+  margin: 0 calc(var(--pl-gutter) * -1);
+  padding: 4px var(--pl-gutter) 14px;
+  list-style: none;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pl-combos__rail::-webkit-scrollbar {
+  display: none;
+}
+
+.pl-combos__rail > li {
+  flex: 0 0 302px;
+  scroll-snap-align: start;
+  display: flex;
+}
+
+.pl-combo {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 0;
+}
+
+.pl-combo--best {
+  border-color: rgba(201, 118, 29, 0.46);
+  box-shadow: var(--pl-g-shadow), 0 0 0 1px rgba(201, 118, 29, 0.24), var(--pl-g-inset);
+}
+
+/* ---------- tray ---------- */
+.pl-combo__tray {
+  position: relative;
+  padding: 14px 14px 13px;
+  border-bottom: 1px solid rgba(75, 58, 143, 0.12);
+  background: linear-gradient(162deg, rgba(255, 255, 255, 0.56), rgba(236, 230, 247, 0.34));
+}
+
+.pl-combo__save {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(201, 118, 29, 0.34);
+  color: var(--pl-leaf-text);
+  margin-bottom: 13px;
+}
+
+.pl-combo__flag {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  font-size: 8.6px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--pl-teal), var(--pl-teal-deep));
+  color: var(--pl-on-teal);
+}
+
+/* ---------- component stack ---------- */
+.pl-combo__stack {
+  display: flex;
+  align-items: flex-end;
+  /* 3px + the 9px the "+" occupies + 3px, matching the prototype's spacer. */
+  gap: 15px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pl-combo__stack > li {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+}
+
+/* The "+" between items is decoration, so it is generated rather than being
+   three throwaway spans in the markup. */
+.pl-combo__stack > li + li::before {
+  content: '+';
+  position: absolute;
+  left: -12px;
+  bottom: 30px;
+  width: 9px;
+  text-align: center;
+  color: var(--pl-accent);
+  font-weight: 800;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.pl-combo__shot {
+  height: 66px;
+  margin: 0 auto 8px;
+}
+
+.pl-combo__shot img {
+  filter: drop-shadow(0 5px 8px rgba(0, 74, 66, 0.13));
+}
+
+.pl-combo__stack .pl-media--empty {
+  width: 44px;
+}
+
+.pl-combo__stack > li > span {
+  display: block;
+  font-size: 8.6px;
+  line-height: 1.32;
+  color: var(--pl-ink-2);
+  font-weight: 600;
+}
+
+/* ---------- body ---------- */
+.pl-combo__body {
+  padding: 15px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.pl-combo__title {
+  font-family: var(--pl-font-display);
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  line-height: 1.1;
+  color: var(--pl-surface);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.pl-combo__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.pl-combo__count {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pl-ink-3);
+  margin: 6px 0 0;
+}
+
+.pl-combo__includes {
+  font-size: 12.4px;
+  color: var(--pl-ink-2);
+  line-height: 1.55;
+  margin: 11px 0 14px;
+  flex: 1;
+}
+
+.pl-combo__price {
+  gap: 9px;
+  margin-bottom: 6px;
+}
+
+.pl-combo__price strong {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.pl-combo__price s {
+  font-size: 13px;
+}
+
+.pl-combo__price .pl-price__save {
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(201, 118, 29, 0.14);
+  border: 1px solid rgba(201, 118, 29, 0.34);
+  color: var(--pl-leaf-text);
+}
+
+.pl-combo__fine {
+  font-size: 10.4px;
+  color: var(--pl-ink-3);
+  margin: 0 0 14px;
+}
+
+/* ---------- rail footnotes ---------- */
+.pl-combos__cue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pl-ink-3);
+  margin: 2px 0 0;
+}
+
+.pl-combos__cue svg {
+  width: 14px;
+  height: 14px;
+  color: var(--pl-accent);
+}
+
+.pl-combos__note {
+  text-align: center;
+  font-size: 12px;
+  color: var(--pl-ink-3);
+  max-width: 62ch;
+  margin: 14px auto 0;
+}
+
+@media screen and (max-width: 759px) {
+  .pl-combos__rail {
+    --pl-gutter: 14px;
+    padding-bottom: 12px;
+  }
+
+  .pl-combos__rail > li {
+    flex: 0 0 268px;
+  }
+
+  .pl-combo__shot {
+    height: 56px;
+  }
+
+  .pl-combo__stack .pl-media--empty {
+    width: 38px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .pl-combo {
+    transition: transform 0.4s var(--pl-ease);
+  }
+
+  .pl-combos__rail > li:hover .pl-combo {
+    transform: translateY(-5px);
+  }
+}
