@@ -1,0 +1,99 @@
+{{ 'section-purelane-announcement.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'purelane.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign messages = section.blocks
+  assign repeats = 2
+  if messages.size > 0 and messages.size < 4
+    assign repeats = 4
+  endif
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    --pl-marquee-speed: {{ section.settings.speed }}s;
+    --pl-marquee-repeats: {{ repeats }};
+  }
+{%- endstyle -%}
+
+{%- if messages.size > 0 -%}
+  {%- comment -%}
+    The prototype put aria-hidden="true" on the whole ticker, which hides the
+    shipping and pricing promises from anyone using a screen reader. The first
+    pass through the messages is real content here; only the duplicate needed
+    to make the loop seamless is hidden.
+  {%- endcomment -%}
+  <purelane-marquee
+    class="pl-ticker"
+    data-pause-label="{{ 'purelane.marquee.pause' | t | escape }}"
+    data-play-label="{{ 'purelane.marquee.play' | t | escape }}"
+    data-rail-label="{{ section.settings.label | escape }}"
+    aria-label="{{ section.settings.label | escape }}"
+  >
+    <div class="pl-ticker__track">
+      {%- for i in (1..repeats) -%}
+        {%- for block in messages -%}
+          <span
+            {% unless forloop.parentloop.first %}
+              aria-hidden="true"
+            {% endunless %}
+            {{ block.shopify_attributes }}
+          >
+            {{- block.settings.text -}}
+          </span>
+        {%- endfor -%}
+      {%- endfor -%}
+    </div>
+  </purelane-marquee>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Purelane ticker",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "default": "Store announcements",
+      "label": "Accessible label"
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "min": 15,
+      "max": 90,
+      "step": 1,
+      "unit": "s",
+      "default": 30,
+      "label": "Seconds per loop"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "message",
+      "name": "Message",
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "text",
+          "default": "Free shipping <strong>on every bundle across India</strong>",
+          "label": "Text",
+          "info": "Bold text picks up the accent colour."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane ticker",
+      "blocks": [
+        { "type": "message", "settings": { "text": "Free shipping <strong>on every bundle across India</strong>" } },
+        { "type": "message", "settings": { "text": "100% plant-based <strong>and non-toxic</strong>" } },
+        { "type": "message", "settings": { "text": "Loved by <strong>30,000+ happy homes</strong>" } },
+        { "type": "message", "settings": { "text": "Buy 3 <strong>at flat ₹499</strong>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

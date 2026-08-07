@@ -1,0 +1,61 @@
+/* Mobile sticky CTA bar */
+
+.pl-sticky {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 48;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.86);
+  border-top: 1px solid rgba(75, 58, 143, 0.14);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--pl-font-text);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .pl-sticky {
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+}
+
+.pl-sticky__label {
+  line-height: 1.2;
+}
+
+.pl-sticky__label b {
+  display: block;
+  font-family: var(--pl-font-display);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--pl-surface);
+}
+
+.pl-sticky__label span {
+  font-size: 10.5px;
+  color: var(--pl-ink-3);
+}
+
+.pl-sticky .pl-btn {
+  margin-left: auto;
+}
+
+/* The bar reserves its own room instead of the layout assuming it exists. */
+body:has(.pl-sticky) {
+  padding-bottom: 74px;
+}
+
+@media screen and (min-width: 960px) {
+  .pl-sticky {
+    display: none;
+  }
+
+  body:has(.pl-sticky) {
+    padding-bottom: 0;
+  }
+}

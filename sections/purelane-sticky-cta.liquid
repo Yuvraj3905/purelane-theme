@@ -1,0 +1,67 @@
+{{ 'section-purelane-sticky-cta.css' | asset_url | stylesheet_tag }}
+
+{%- comment -%}
+  The bar pinned to the bottom of the viewport under 960px.
+
+  The prototype reserved room for it with a hardcoded `body { padding-bottom:
+  74px }`, which meant deleting the bar left a 74px gap at the bottom of every
+  page. The padding is now attached to the bar itself with :has(), so removing
+  the section removes the space with it.
+{%- endcomment -%}
+
+<div class="pl-sticky">
+  <span class="pl-sticky__label">
+    {%- if section.settings.title != blank -%}
+      <b>{{ section.settings.title }}</b>
+    {%- endif -%}
+    {%- if section.settings.subtitle != blank -%}
+      <span>{{ section.settings.subtitle }}</span>
+    {%- endif -%}
+  </span>
+
+  {%- if section.settings.cta_label != blank -%}
+    <a href="{{ section.settings.cta_url | default: '#' }}" class="pl-btn pl-btn--primary pl-btn--sm">
+      {{ section.settings.cta_label }}
+    </a>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Purelane sticky bar",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Pinned to the bottom of the screen below 960px. Position in the section list does not matter."
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "default": "Pick any 3, pay ₹499",
+      "label": "Title"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "default": "Free shipping, always",
+      "label": "Subtitle"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "default": "Build bundle",
+      "label": "Button label"
+    },
+    {
+      "type": "url",
+      "id": "cta_url",
+      "label": "Button link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane sticky bar"
+    }
+  ]
+}
+{% endschema %}

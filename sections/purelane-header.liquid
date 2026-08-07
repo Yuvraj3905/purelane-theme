@@ -1,0 +1,151 @@
+{{ 'section-purelane-header.css' | asset_url | stylesheet_tag }}
+<link rel="stylesheet" href="{{ 'component-menu-drawer.css' | asset_url }}" media="print" onload="this.media='all'">
+
+{%- comment -%}
+  The floating glass nav pill.
+
+  Menu links come from a Shopify navigation menu, not a hardcoded list. The
+  mobile drawer is Dawn's own header-drawer snippet rather than a second
+  implementation, which is why this section carries the four settings that
+  snippet expects.
+{%- endcomment -%}
+
+<header class="pl-header">
+  <div class="pl-header__pill pl-glass">
+    <a class="pl-header__brand" href="{{ routes.root_url }}">
+      <span class="pl-header__mark">
+        {%- if settings.logo != blank -%}
+          {{
+            settings.logo
+            | image_url: width: 96
+            | image_tag: widths: '48, 96', alt: shop.name, loading: 'eager', width: 48, height: 48
+          }}
+        {%- else -%}
+          {% render 'purelane-icon', icon: 'leaf' %}
+        {%- endif -%}
+      </span>
+      <span class="pl-header__name">
+        <span class="pl-header__name-1">{{ shop.name }}</span>
+        {%- if section.settings.tagline != blank -%}
+          <span class="pl-header__name-2">{{ section.settings.tagline }}</span>
+        {%- endif -%}
+      </span>
+    </a>
+
+    {%- if section.settings.menu.links.size > 0 -%}
+      <nav class="pl-header__nav" aria-label="{{ 'sections.header.menu' | t }}">
+        <ul role="list">
+          {%- for link in section.settings.menu.links -%}
+            <li>
+              <a href="{{ link.url }}" {% if link.current %}aria-current="page"{% endif %}>{{ link.title }}</a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+    {%- endif -%}
+
+    <div class="pl-header__tools">
+      {%- if section.settings.show_search -%}
+        <a class="pl-header__icon pl-header__icon--wide" href="{{ routes.search_url }}">
+          <span class="pl-vh">{{ 'general.search.search' | t }}</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+        </a>
+      {%- endif -%}
+
+      {%- if shop.customer_accounts_enabled -%}
+        <a
+          class="pl-header__icon pl-header__icon--wide"
+          href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}"
+        >
+          <span class="pl-vh">
+            {%- if customer -%}
+              {{ 'customer.account_fallback' | t }}
+            {%- else -%}
+              {{ 'customer.log_in' | t }}
+            {%- endif -%}
+          </span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.6" />
+            <path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6" />
+          </svg>
+        </a>
+      {%- endif -%}
+
+      {%- comment -%}
+        id="cart-icon-bubble" is what Dawn's cart-drawer.js binds to, so this
+        link opens the drawer when the merchant has drawer carts on and falls
+        back to the cart page when they do not.
+      {%- endcomment -%}
+      <a class="pl-header__icon" id="cart-icon-bubble" href="{{ routes.cart_url }}">
+        <span class="pl-vh">{{ 'templates.cart.cart' | t }}</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 6h2l2.2 10.4a1.6 1.6 0 0 0 1.6 1.3h7.6a1.6 1.6 0 0 0 1.6-1.3L20.5 9H6.4" />
+          <circle cx="10" cy="20.5" r="1.1" />
+          <circle cx="17.5" cy="20.5" r="1.1" />
+        </svg>
+        <span class="pl-header__count" aria-hidden="true">{{ cart.item_count }}</span>
+      </a>
+
+      <div class="pl-header__burger">
+        {%- render 'header-drawer' -%}
+      </div>
+    </div>
+  </div>
+</header>
+
+{% schema %}
+{
+  "name": "Purelane header",
+  "class": "pl-header-section",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "default": "main-menu",
+      "label": "Menu"
+    },
+    {
+      "type": "text",
+      "id": "tagline",
+      "default": "Clean, simply",
+      "label": "Tagline",
+      "info": "Sits under the shop name. Leave empty to hide."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "default": true,
+      "label": "Show search"
+    },
+    {
+      "type": "header",
+      "content": "Mobile drawer"
+    },
+    {
+      "type": "select",
+      "id": "menu_type_desktop",
+      "options": [
+        { "value": "dropdown", "label": "Dropdown" },
+        { "value": "drawer", "label": "Drawer" }
+      ],
+      "default": "dropdown",
+      "label": "Desktop menu type"
+    },
+    {
+      "type": "color_scheme",
+      "id": "menu_color_scheme",
+      "default": "scheme-1",
+      "label": "Drawer colour scheme"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_customer_avatar",
+      "default": true,
+      "label": "Show customer avatar in the drawer"
+    }
+  ]
+}
+{% endschema %}
