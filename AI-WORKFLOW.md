@@ -69,6 +69,13 @@ worth catching in my Liquid (a `<link rel="preload">` that should have been
 `preload_tag`) and confirmed there was nothing else. It costs seconds. It goes in
 a pre-commit hook, not in my head.
 
+**But `theme check` is not the upload validator.** It passed a schema the server
+rejected twice: a range setting with 121 steps against a 101 limit, and a custom
+section group whose `type` needs a `custom.` prefix. Neither is discoverable
+without a push. So the loop is check, then push to an unpublished theme, then
+read the errors — and the range-step arithmetic is now a script over every
+schema in the theme rather than something to eyeball.
+
 **A static mock per section, as a build artefact.** The single highest-value
 thing I did. Hand-write the HTML the Liquid emits, point it at the real CSS, load
 it in a browser. It catches sizing and cascade bugs without a store, a push, or

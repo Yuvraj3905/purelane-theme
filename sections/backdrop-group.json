@@ -1,6 +1,6 @@
 {
   "name": "Backdrop",
-  "type": "backdrop",
+  "type": "custom.backdrop",
   "sections": {
     "purelane_backdrop": {
       "type": "purelane-backdrop",
@@ -10,5 +10,7 @@
       }
     }
   },
-  "order": ["purelane_backdrop"]
+  "order": [
+    "purelane_backdrop"
+  ]
 }
