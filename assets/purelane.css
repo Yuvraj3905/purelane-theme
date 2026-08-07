@@ -1,0 +1,560 @@
+/*
+  Purelane base layer — design tokens and the primitives that more than one
+  section needs (glass panels, buttons, display type, the leaf rule, the
+  scroll reveal).
+
+  The prototype shipped two <style> blocks: a dark "V1" and a light "V2" that
+  overrode most of it. V2 is the design that actually renders, so everything
+  below is the resolved single palette. Nothing here is dark-theme leftovers.
+
+  Everything is prefixed pl- because Dawn already owns .card, .badge, .price,
+  .rating and .stat.
+*/
+
+/* ---------- fonts ---------- */
+/* Self-hosted so the homepage does not block on fonts.googleapis.com.
+   Variable weight axis, latin subset only.
+
+   Outfit ships no rupee glyph in any subset, so the display face falls back to
+   the text face for currency symbols — hence 'Purelane Text' sitting second in
+   --pl-font-display, and the currency-only Inter subset below. Left as-is in
+   the prototype this fell through to whatever system font the visitor had, so
+   the ₹ in "₹499" did not match the digits next to it. Subsetting to the
+   currency block keeps that fix at 8KB instead of 85KB. */
+@font-face {
+  font-family: 'Purelane Display';
+  src: url('purelane-outfit-latin.woff2') format('woff2');
+  font-weight: 500 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2122, U+2212, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Purelane Text';
+  src: url('purelane-inter-latin.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2122, U+2212, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Purelane Text';
+  src: url('purelane-inter-currency.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+20A0-20BF;
+}
+
+/* ---------- tokens ---------- */
+:root {
+  --pl-font-display: 'Purelane Display', 'Purelane Text', 'Outfit', system-ui, sans-serif;
+  --pl-font-text: 'Purelane Text', 'Inter', system-ui, -apple-system, sans-serif;
+
+  --pl-ground: #f4f0fb;
+  --pl-brand: #4b3a8f;
+  --pl-brand-lt: #6b55b8;
+  --pl-surface: #17102b; /* headings */
+  --pl-ink: #241a3d; /* body copy */
+  --pl-ink-2: rgba(36, 26, 61, 0.78);
+  --pl-ink-3: rgba(36, 26, 61, 0.66); /* muted. was .56 in the file, see notes */
+
+  --pl-accent: #b8701c; /* accent for borders, dots, large type */
+  --pl-accent-text: #9a5c14; /* same hue, passes 4.5:1 at small sizes */
+  --pl-leaf: #4f7d10;
+  --pl-leaf-text: #46700d;
+  --pl-teal: #00706a;
+  --pl-teal-deep: #004b46;
+  --pl-on-teal: #f4fdf6;
+  --pl-ghost-ink: #01423b;
+
+  --pl-g-bg: linear-gradient(158deg, rgba(255, 255, 255, 0.8), rgba(236, 230, 247, 0.56) 58%, rgba(222, 212, 240, 0.5));
+  --pl-g-bg-2: linear-gradient(158deg, rgba(255, 255, 255, 0.66), rgba(236, 230, 247, 0.44));
+  --pl-g-line: rgba(75, 58, 143, 0.16);
+  --pl-g-line-2: rgba(75, 58, 143, 0.13);
+  --pl-g-shadow: 0 22px 54px rgba(58, 44, 112, 0.13);
+  --pl-g-shadow-2: 0 16px 38px rgba(58, 44, 112, 0.1);
+  --pl-g-inset: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+
+  --pl-r: 26px;
+  --pl-r-sm: 16px;
+  --pl-maxw: 1180px;
+  --pl-gutter: 18px;
+  --pl-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --pl-lift: drop-shadow(0 14px 22px rgba(0, 74, 66, 0.15));
+}
+
+/* Dawn paints a background colour on body; the fixed backdrop section needs to
+   show through. Only applied when the backdrop is actually on the page. */
+body:has(.pl-backdrop) {
+  background: var(--pl-ground);
+}
+
+#MainContent {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- shell ---------- */
+.pl-section {
+  position: relative;
+  font-family: var(--pl-font-text);
+  color: var(--pl-ink);
+  line-height: 1.62;
+  /* Every section writes --pl-pt / --pl-pb from its own padding settings.
+     The design's 34px desktop rhythm drops to 22px under 760px, which is the
+     0.65 below — the prototype did it with a --sec-y override in :root.
+     A section with a different ratio (the hero, which has to clear the
+     floating header) sets its own --pl-mobile-scale. */
+  --pl-mobile-scale: 0.65;
+  padding-top: var(--pl-pt, 34px);
+  padding-bottom: var(--pl-pb, 34px);
+}
+
+@media screen and (max-width: 759px) {
+  .pl-section {
+    padding-top: calc(var(--pl-pt, 34px) * var(--pl-mobile-scale));
+    padding-bottom: calc(var(--pl-pb, 34px) * var(--pl-mobile-scale));
+  }
+}
+
+.pl-wrap {
+  max-width: var(--pl-maxw);
+  margin: 0 auto;
+  padding: 0 var(--pl-gutter);
+}
+
+.pl-pad {
+  padding: clamp(26px, 3.4vw, 40px);
+}
+
+@media screen and (max-width: 759px) {
+  .pl-pad {
+    padding: 22px 18px;
+  }
+}
+
+/* ---------- type ---------- */
+.pl-display-1,
+.pl-display-2,
+.pl-display-3,
+.pl-display-4 {
+  font-family: var(--pl-font-display);
+  text-transform: uppercase;
+  letter-spacing: -0.018em;
+  font-weight: 800;
+  line-height: 0.87;
+  color: var(--pl-surface);
+}
+
+.pl-display-1 {
+  font-size: clamp(48px, 8.6vw, 112px);
+}
+
+.pl-display-2 {
+  font-size: clamp(30px, 4.6vw, 54px);
+  line-height: 0.94;
+}
+
+.pl-display-3 {
+  font-size: clamp(21px, 2.5vw, 30px);
+  line-height: 1.04;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.pl-display-4 {
+  font-size: clamp(16px, 1.6vw, 19px);
+  line-height: 1.14;
+  font-weight: 700;
+  letter-spacing: 0.005em;
+}
+
+@media screen and (max-width: 759px) {
+  .pl-display-1 {
+    font-size: clamp(44px, 13.5vw, 64px);
+  }
+}
+
+.pl-display-1 em,
+.pl-display-2 em {
+  font-style: normal;
+  color: var(--pl-accent);
+}
+
+.pl-lede {
+  font-size: clamp(15px, 1.35vw, 17.5px);
+  color: var(--pl-ink-2);
+  max-width: 44ch;
+}
+
+.pl-body-s {
+  font-size: 14.5px;
+  color: var(--pl-ink-2);
+  line-height: 1.66;
+}
+
+.pl-kicker {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--pl-ink-3);
+}
+
+/* ---------- glass panels ---------- */
+.pl-glass,
+.pl-glass-2 {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--pl-r);
+}
+
+.pl-glass {
+  background: var(--pl-g-bg);
+  border: 1px solid var(--pl-g-line);
+  box-shadow: var(--pl-g-shadow), var(--pl-g-inset);
+}
+
+.pl-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.55), transparent 32%, transparent 74%, rgba(201, 118, 29, 0.06));
+}
+
+.pl-glass-2 {
+  background: var(--pl-g-bg-2);
+  border: 1px solid var(--pl-g-line-2);
+  box-shadow: var(--pl-g-shadow-2), var(--pl-g-inset);
+}
+
+/* backdrop-filter is the single most expensive thing on this page. It is only
+   worth paying for where the animated backdrop is actually visible behind the
+   panel, and only on pointers that can hover (i.e. not phones). */
+@supports (backdrop-filter: blur(1px)) {
+  @media (hover: hover) and (min-width: 760px) {
+    body:has(.pl-backdrop) .pl-glass {
+      backdrop-filter: blur(24px) saturate(150%);
+      -webkit-backdrop-filter: blur(24px) saturate(150%);
+    }
+
+    body:has(.pl-backdrop) .pl-glass-2 {
+      backdrop-filter: blur(18px) saturate(135%);
+      -webkit-backdrop-filter: blur(18px) saturate(135%);
+    }
+  }
+}
+
+/* ---------- buttons ---------- */
+.pl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  font-family: var(--pl-font-text);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.35s var(--pl-ease), box-shadow 0.35s var(--pl-ease), background-color 0.35s var(--pl-ease);
+}
+
+.pl-btn svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+}
+
+.pl-btn--primary {
+  background: linear-gradient(135deg, var(--pl-teal), var(--pl-teal-deep));
+  color: var(--pl-on-teal);
+  box-shadow: 0 12px 26px rgba(0, 80, 74, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.pl-btn--ghost {
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid rgba(75, 58, 143, 0.22);
+  color: var(--pl-ghost-ink);
+}
+
+.pl-btn--sm {
+  height: 38px;
+  padding: 0 18px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+}
+
+.pl-btn--full {
+  width: 100%;
+}
+
+.pl-btn[disabled],
+.pl-btn[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .pl-btn--primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 36px rgba(0, 80, 74, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+
+  .pl-btn--ghost:hover {
+    background: rgba(255, 255, 255, 0.9);
+    transform: translateY(-2px);
+  }
+
+  .pl-btn[disabled]:hover,
+  .pl-btn[aria-disabled='true']:hover {
+    transform: none;
+  }
+}
+
+/* ---------- leaf rule ---------- */
+.pl-rule {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 0 0 20px;
+  max-width: 270px;
+}
+
+.pl-rule i {
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, rgba(75, 58, 143, 0.34), transparent);
+}
+
+.pl-rule svg {
+  width: 16px;
+  height: 16px;
+  color: var(--pl-accent);
+  flex: 0 0 auto;
+}
+
+/* ---------- section heading block ---------- */
+.pl-head {
+  text-align: center;
+  margin-bottom: 26px;
+}
+
+.pl-head .pl-display-2 {
+  margin: 12px 0;
+}
+
+.pl-head .pl-lede {
+  margin: 14px auto 0;
+}
+
+.pl-head .pl-rule {
+  margin: 0 auto;
+  justify-content: center;
+  max-width: 240px;
+}
+
+.pl-head .pl-rule i:first-child {
+  background: linear-gradient(90deg, transparent, rgba(75, 58, 143, 0.34));
+}
+
+/* ---------- product media ---------- */
+/* One box, image contained, so a 3:4 bottle and a 4:3 sachet both sit on the
+   same baseline. Replaces the prototype's per-product aspect-ratio classes. */
+.pl-media {
+  display: grid;
+  place-items: end center;
+  /* --pl-ar is written by the media snippet from the image itself. Unset means
+     the declaration is invalid and the box falls back to auto, which is what
+     the no-image placeholder wants. */
+  aspect-ratio: var(--pl-ar);
+}
+
+.pl-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: var(--pl-lift);
+}
+
+.pl-media--empty {
+  display: grid;
+  place-items: center;
+  /* Roughly bottle-shaped, so a product with no image still reads as a product
+     rather than a sliver. Sections that need a fixed width override it. */
+  aspect-ratio: 0.66;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px dashed rgba(75, 58, 143, 0.26);
+  color: var(--pl-leaf);
+}
+
+.pl-media--empty svg {
+  width: 34%;
+  max-width: 28px;
+  height: auto;
+}
+
+/* ---------- price row ---------- */
+/* Base only. The grid, combos and bundles each scale it in their own file. */
+.pl-price {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pl-price strong {
+  font-family: var(--pl-font-display);
+  font-weight: 700;
+  color: var(--pl-surface);
+}
+
+.pl-price s {
+  color: var(--pl-ink-3);
+}
+
+.pl-price__save {
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--pl-accent-text);
+}
+
+/* ---------- ratings ---------- */
+.pl-rating {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--pl-ink-2);
+}
+
+.pl-rating b {
+  color: var(--pl-accent-text);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pl-stars {
+  color: var(--pl-accent);
+  letter-spacing: 0.2em;
+}
+
+/* ---------- marquee pause control ---------- */
+/* Injected by <purelane-marquee>, so it never appears without working JS
+   behind it. Shared by the reviews rail and the announcement ticker. */
+.pl-marquee__pause {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--pl-g-line);
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--pl-ghost-ink);
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.pl-marquee__pause svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (hover: hover) {
+  .pl-marquee__pause:hover {
+    background: #fff;
+  }
+}
+
+/* Shared by the reviews rail and the ticker. Shifts by exactly one copy of the
+   set, so --pl-marquee-repeats decides how far one loop travels. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes pl-marquee {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+
+    to {
+      transform: translate3d(calc(-100% / var(--pl-marquee-repeats, 2)), 0, 0);
+    }
+  }
+}
+
+/* ---------- utilities ---------- */
+.pl-vh {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.pl-section :focus-visible {
+  outline: 2px solid var(--pl-leaf);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ---------- scroll reveal ---------- */
+/* Rides Dawn's existing .scroll-trigger observer (assets/animations.js) rather
+   than shipping a second IntersectionObserver. Consequences, all wanted:
+   - honours the merchant's "reveal sections on scroll" theme setting
+   - Dawn already disables it inside the theme editor, so nothing sits invisible
+   - if animations.js is not loaded the elements are simply visible
+   Stagger comes from --pl-order, written by Liquid, so it is deterministic
+   instead of depending on observer batch order. */
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-trigger.animate--pl-rise {
+    opacity: 0.01;
+    transform: translateY(30px);
+    filter: blur(7px);
+  }
+
+  .scroll-trigger:not(.scroll-trigger--offscreen).animate--pl-rise {
+    animation: pl-rise 0.95s var(--pl-ease) forwards;
+    animation-delay: calc(var(--pl-order, 0) * 90ms);
+  }
+
+  .scroll-trigger.scroll-trigger--design-mode.animate--pl-rise,
+  .scroll-trigger:not(.scroll-trigger--offscreen).scroll-trigger--cancel.animate--pl-rise {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    animation: none;
+  }
+
+  @keyframes pl-rise {
+    from {
+      opacity: 0.01;
+      transform: translateY(30px);
+      filter: blur(7px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+}
