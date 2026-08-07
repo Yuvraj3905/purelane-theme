@@ -1,0 +1,246 @@
+{{ 'section-purelane-bundles.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign heading_id = 'purelane-bundles-heading-' | append: section.id
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    --pl-pt: {{ section.settings.padding_top }}px;
+    --pl-pb: {{ section.settings.padding_bottom }}px;
+  }
+{%- endstyle -%}
+
+<section
+  id="{{ section.settings.anchor | handleize | default: section.id }}"
+  class="pl-section pl-bundles"
+  data-pl-scene="{{ section.settings.backdrop_depth }}"
+  aria-labelledby="{{ heading_id }}"
+>
+  <div class="pl-wrap">
+    {%- if section.settings.heading != blank or section.settings.lede != blank -%}
+      <div class="pl-glass pl-pad pl-bundles__intro scroll-trigger animate--pl-rise">
+        {%- render 'purelane-section-head',
+          kicker: section.settings.kicker,
+          heading: section.settings.heading,
+          lede: section.settings.lede,
+          rule: false,
+          id: heading_id
+        -%}
+      </div>
+    {%- endif -%}
+
+    <ul class="pl-bundles__tiers" role="list">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign tier = block.settings.product
+          if tier == blank
+            continue
+          endif
+
+          assign items = tier.metafields.custom.bundle_items.value
+          assign count = tier.metafields.custom.item_count.value | default: items.size
+          assign variant = tier.selected_or_first_available_variant
+
+          assign unit_price = 0
+          if count > 0
+            assign unit_price = variant.price | divided_by: count
+            assign unit_money = unit_price | money_without_trailing_zeros
+          endif
+
+          assign features = block.settings.features | strip | newline_to_br | split: '<br />'
+        -%}
+        <li {{ block.shopify_attributes }}>
+          <article
+            class="pl-glass pl-tier scroll-trigger animate--pl-rise{% if block.settings.highlight %} pl-tier--best{% endif %}"
+            style="--pl-order: {{ forloop.index0 }};"
+          >
+            {%- comment -%}
+              The tag is the tier's name, so it is the heading rather than a
+              decorative span with the real name hidden somewhere else.
+            {%- endcomment -%}
+            <h3 class="pl-tier__tag">{{ block.settings.tag | default: tier.title }}</h3>
+
+            {%- if items.size > 0 -%}
+              {%- comment -%}
+                Illustration only — the shopper picks their own products in the
+                bundle builder. Hidden from assistive tech because the row below
+                already says how many products the box holds.
+              {%- endcomment -%}
+              <div class="pl-tier__pix" data-count="{{ items.size }}" aria-hidden="true">
+                {%- for item in items limit: 5 -%}
+                  {%- render 'purelane-media', product: item, sizes: '80px', class: 'pl-tier__shot' -%}
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+
+            <p class="pl-tier__qty">
+              {{ count }}
+              <small>{{ 'purelane.bundles.products' | t: count: count }}</small>
+            </p>
+
+            {%- render 'purelane-price', product: tier, discount: 'none', class: 'pl-tier__price' -%}
+
+            {%- if unit_price > 0 -%}
+              <p class="pl-tier__unit">{{ 'purelane.bundles.per_product' | t: amount: unit_money }}</p>
+            {%- endif -%}
+
+            {%- if features.size > 0 -%}
+              <ul class="pl-tier__features" role="list">
+                {%- for feature in features -%}
+                  {%- assign clean = feature | strip -%}
+                  {%- if clean == blank -%}{%- continue -%}{%- endif -%}
+                  <li>
+                    {% render 'purelane-icon', icon: 'tick' %}
+                    {{ clean }}
+                  </li>
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+
+            <a
+              href="{{ block.settings.cta_url | default: tier.url }}"
+              class="pl-btn pl-btn--full {% if block.settings.highlight %}pl-btn--primary{% else %}pl-btn--ghost{% endif %}"
+            >
+              {{ block.settings.cta_label | default: 'Build this box' }}
+              {%- if block.settings.highlight %}{% render 'purelane-icon', icon: 'arrow' %}{% endif -%}
+            </a>
+          </article>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane bundles",
+  "tag": "section",
+  "class": "purelane-section",
+  "max_blocks": 4,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Each tier points at a bundle product. Price, saving and how many products the box holds all come from that product."
+    },
+    {
+      "type": "header",
+      "content": "Intro panel"
+    },
+    {
+      "type": "text",
+      "id": "kicker",
+      "default": "Build your bundle",
+      "label": "Kicker"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "default": "One box. Every room.",
+      "label": "Heading"
+    },
+    {
+      "type": "textarea",
+      "id": "lede",
+      "default": "Mix and match across kitchen, laundry, home and skin. One flat price, no code needed, free shipping either way.",
+      "label": "Intro text"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "text",
+      "id": "anchor",
+      "default": "bundles",
+      "label": "Anchor ID"
+    },
+    {
+      "type": "select",
+      "id": "backdrop_depth",
+      "options": [
+        { "value": "1", "label": "1 — surface" },
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4 — deep" }
+      ],
+      "default": "3",
+      "label": "Backdrop depth"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 34,
+      "label": "Top padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 34,
+      "label": "Bottom padding"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tier",
+      "name": "Tier",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Bundle product"
+        },
+        {
+          "type": "text",
+          "id": "tag",
+          "default": "Starter",
+          "label": "Tag"
+        },
+        {
+          "type": "checkbox",
+          "id": "highlight",
+          "default": false,
+          "label": "Highlight this tier"
+        },
+        {
+          "type": "textarea",
+          "id": "features",
+          "default": "Pick any two products\nFree shipping across India",
+          "label": "Features",
+          "info": "One per line."
+        },
+        {
+          "type": "text",
+          "id": "cta_label",
+          "default": "Build this box",
+          "label": "Button label"
+        },
+        {
+          "type": "url",
+          "id": "cta_url",
+          "label": "Button link",
+          "info": "Defaults to the bundle product page."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane bundles",
+      "blocks": [
+        { "type": "tier", "settings": { "tag": "Starter" } },
+        { "type": "tier", "settings": { "tag": "Most popular", "highlight": true } },
+        { "type": "tier", "settings": { "tag": "Whole home" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
