@@ -15,6 +15,17 @@
       <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
     {%- endunless -%}
 
+    {%- comment -%}
+      Purelane's two faces are self-hosted in assets/ rather than pulled from
+      fonts.googleapis.com the way the prototype did it. That removes a
+      render-blocking stylesheet on a third-party origin and two preconnects.
+      The display face is preloaded because it draws the h1, which is the LCP
+      element on the homepage.
+    {%- endcomment -%}
+    {{ 'purelane-outfit-latin.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+    {{ 'purelane-inter-latin.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+    {{ 'purelane.css' | asset_url | stylesheet_tag }}
+
     <title>
       {{ page_title }}
       {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
@@ -329,6 +340,12 @@
     {%- if settings.cart_type == 'drawer' -%}
       {%- render 'cart-drawer' -%}
     {%- endif -%}
+
+    {%- comment -%}
+      Backdrop lives in its own section group so it always paints behind the
+      content sections, whatever order the merchant puts them in.
+    {%- endcomment -%}
+    {% sections 'backdrop-group' %}
 
     {% sections 'header-group' %}
 
